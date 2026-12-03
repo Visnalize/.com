@@ -12,6 +12,12 @@ pageClass: changelog
 
 ## 2026
 
+### `4.9.0` (Dec 3, 2026)
+
+An interactive address bar for File Explorer and Control Panel, new tools and brushes in Paint, a refined Media Player and Gadgets, and better touch and mouse support on Android.
+
+[Read the full release notes &rarr;](./changelog/4.9.0.md)
+
 ### `4.8.0` (Nov 7, 2026)
 
 Window manager improvements, multi-select with bulk actions, working Windows Search, a new Mahjong Titans game, and better touch and touchpad support on Android.
