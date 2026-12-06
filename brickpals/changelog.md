@@ -16,6 +16,16 @@ Annotation: <Notation icon="android" list />, <Notation icon="ios" list />, <Not
 
 ## 2026
 
+### `1.3.0` (Dec 6, 2026)
+
+- A cleaner care card and Info sheet, with your pal's life stages and family line.
+- Your pal now brings gifts as it grows: Pro items to keep, free. The care card shows how to get the next one.
+- An adult leaving on its journey may leave something special behind.
+- Already reached a gift moment? Your gift is waiting the next time you open the app.
+- 3 new screen colors and 3 new shell colors. <Notation icon="pro" />
+- Racing is fairer: there is always a way past the cars. <Notation icon="pro" />
+- Too full to eat: once your pal has eaten and its hearts are full, more Feed taps show a cross instead of another meal.
+
 ### `1.2.0` (Nov 19, 2026)
 
 - Brick Pals now speaks 10 more languages: German, Spanish, French, Indonesian, Italian, Japanese, Korean, Portuguese, Turkish and Vietnamese. It follows your phone's language, and you can pick another one for Brick Pals in your phone's settings.
