@@ -1,6 +1,7 @@
 # robots.txt for https://visnalize.com/
 
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Disallow: /thanks
 Disallow: /cdn-cgi/
 Allow: /

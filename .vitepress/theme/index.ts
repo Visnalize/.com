@@ -2,7 +2,7 @@
 import FloatingVue from "floating-vue";
 import "floating-vue/dist/style.css";
 import "iconify-icon";
-import type { Theme } from "vitepress";
+import { inBrowser, type Theme } from "vitepress";
 import DefaultTheme from "vitepress/theme";
 import AccessLinks from "./components/global/AccessLinks.vue";
 import AppRating from "./components/global/AppRating.vue";
@@ -12,6 +12,7 @@ import ReleaseSection from "./components/global/ReleaseSection.vue";
 import SponsorAd from "./components/global/SponsorAd.vue";
 import { DISQUS } from "./constants";
 import Layout from "./layout/Layout.vue";
+import { registerWebMcpTools } from "./utils/webmcp";
 import "./style.custom.css";
 import "./style.palette.css";
 
@@ -27,5 +28,6 @@ export default {
     app.component("ReleaseNotes", ReleaseNotes);
     app.component("ReleaseSection", ReleaseSection);
     app.provide(DISQUS, "visnalize");
+    if (inBrowser) registerWebMcpTools();
   },
 } satisfies Theme;
