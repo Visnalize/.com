@@ -16,6 +16,13 @@ Annotation: <Notation icon="android" list />, <Notation icon="ios" list />, <Not
 
 ## 2026
 
+### `1.3.1` (Dec 8, 2026)
+
+- Fixed a crash on some phones that could stop the widgets and the live wallpaper. <Notation icon="android" />
+- Phones that cannot use live wallpapers now say so, instead of a button that does nothing. <Notation icon="android" />
+- When your home screen cannot add a widget for the app, you now see the steps to add it yourself. <Notation icon="android" />
+- Fixed a crash on the Pal tab on phones with little memory. <Notation icon="android" />
+
 ### `1.3.0` (Dec 6, 2026)
 
 - A cleaner care card and Info sheet, with your pal's life stages and family line.
