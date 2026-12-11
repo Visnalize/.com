@@ -1,15 +1,16 @@
 ---
 name: sponsored-post
-description: Review a client article against the Visnalize sponsored-post content policy, and publish it to the blog if it passes. Use when the user attaches, pastes, or points to an article (usually Markdown) and asks to review it, check it against the policy, or publish it as a sponsored or guest post. Covers the policy check, the rejection note sent back to the client, writing the post file, cover image attribution, the sponsor-N branch, the PR, and the published URL.
+description: Review a client article against the Visnalize sponsored-post content policy, and publish it to the blog if it passes. Use when the user attaches, pastes, or points to an article (usually Markdown) and asks to review it, check it against the policy, or publish it as a sponsored or guest post. Covers the policy check, the rejection note sent back to the client, writing the post file, cover image attribution, the sponsor-N branch, the PR, the published URL, and the client invoice.
 model: sonnet
 ---
 
 # Sponsored post review and publishing
 
-Two jobs, always in this order:
+Three jobs, always in this order:
 
 1. Review the client article against the content policy.
 2. Only if it passes, turn it into a blog post, publish it through a `sponsor-<N>` branch and PR, and report the live URL.
+3. Make the invoice for the order, unless the user says not to (step 7).
 
 Never publish an article that fails step 1, and never start step 3 before the user has approved the checkpoint in step 5.
 
@@ -165,6 +166,7 @@ Before touching git, show the user:
 - H1, description, tags.
 - Cover image source and author, whether you replaced the client's image, and the path the cover file was saved to.
 - Anything you changed beyond copy-editing.
+- Invoice: the output of `make-invoice.mjs ... --dry-run` (see step 7), so the user can confirm the client, invoice number, and price. If no client matches, ask the user for the full "Bill to" text. If the client has no past price, ask for it. Skip this line if the user said no invoice.
 
 Wait for approval. If the user asks for changes, apply them and show the summary again.
 
@@ -187,13 +189,43 @@ gh pr merge --merge
 - `--merge` keeps the merge-commit history the earlier sponsor PRs use. Do not squash. Do not delete the branch, the `sponsor-*` branches are kept.
 - These commit messages deliberately do not use conventional-commit prefixes. That is the convention for this series, keep it.
 
-## Step 7 - Report back
+## Step 7 - Invoice
+
+Skip this step only if the user said there is no invoice for this order.
+
+After the merge, run the command the user approved in step 5 without `--dry-run`:
+
+```bash
+node .agents/skills/sponsored-post/make-invoice.mjs --client "<client>" --url https://visnalize.com/blog/<slug> [--rate <price>] [--bill-to "<line 1>\n<line 2>..."] [--item "<description>=<price>"]
+```
+
+- `--client` is the name saved in the invoice app, or a unique part of it.
+- Leave out `--rate` to use the client's last price. Pass it for a new client or a new price.
+- Use `--item` only for an extra line the user named, with a description already used in past invoices, for example `Sponsored post: remove tag`.
+- A pack of posts goes on one invoice: repeat `--url` once per post.
+
+The script reads `/Volumes/DevSSD/Projects/invoices/invoice-maker-backup.json`, gives the next invoice number, prints the PDF with the invoice app's layout (`invoice-maker.html` in this skill folder), and adds the invoice to that file. It writes `Invoice <number> - <client>.pdf` to the same folder. If the script cannot find the folder, check the DevSSD drive is mounted.
+
+If the script fails, do not retry with guessed values. Report the error and point the user to "Invoice by hand" below. The post is already published, so still do step 8.
+
+## Step 8 - Report back
 
 Give the user, in this order:
 
 - Published URL: `https://visnalize.com/blog/<slug>`, no `.md`, `cleanUrls` is on.
 - PR link and branch name.
 - The cover image credit line, so they can tell the client which image was used.
+- Invoice number, total, due date, and the PDF as a Markdown link the user can click: `[Invoice <number> - <client>.pdf](/Volumes/DevSSD/Projects/invoices/Invoice%20<number>%20-%20<client>.pdf)`. Use the absolute path the script prints with every space written as `%20`. Do not use a `file://` link, VS Code does not open it. The script also shows the PDF in Finder, so the folder is already open.
+- A reminder to open the invoice app, click Import… and choose `invoice-maker-backup.json`, so the app has the invoice too.
 - A reminder that payment is due within 5 working days of publishing.
 
 The site is rebuilt on Cloudflare after the merge, so say the URL goes live in a few minutes rather than instantly.
+
+## Invoice by hand
+
+Use this when the AI service is not available.
+
+- With the script: run the step 7 command in a terminal from the repo root. Add `--dry-run` first to check the number and price. Run with `--help` for all options.
+- Without the script: open `.agents/skills/sponsored-post/invoice-maker.html` in a browser. Click New, choose the client, add the line `Sponsored post: publish only`, write `Sponsored post published at: <url>` under Description, then click Print / PDF.
+
+The script takes the invoice number from `invoice-maker-backup.json`, not from the browser. After making an invoice in the app by hand, click Export backup and replace `/Volumes/DevSSD/Projects/invoices/invoice-maker-backup.json` with the downloaded file. Otherwise the next script run reuses the number.

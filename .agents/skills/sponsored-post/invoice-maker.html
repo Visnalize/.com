@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Maker</title>
+<style>
+  :root { --ink:#1d2330; --muted:#6b7280; --line:#e3e6eb; --accent:#2f5d8a; --bg:#f4f5f7; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  .bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:12px 20px; background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:2; }
+  .bar h1 { font-size:16px; margin:0 auto 0 0; }
+  .bar .sep { width:1px; height:24px; background:var(--line); }
+  button, select { font:inherit; padding:6px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button.danger { color:#b42318; }
+  button.small, select.small { padding:2px 8px; font-size:12px; }
+  .page { max-width:820px; margin:24px auto; background:#fff; padding:40px; border-radius:8px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  input, textarea { font:inherit; color:inherit; width:100%; border:1px solid transparent; border-radius:4px; padding:4px 6px; background:transparent; }
+  input:hover, textarea:hover { border-color:var(--line); }
+  input:focus, textarea:focus { outline:none; border-color:var(--accent); background:#fafbfc; }
+  textarea { resize:vertical; min-height:70px; }
+  .top { display:flex; justify-content:space-between; gap:24px; }
+  #logo { max-height:72px; max-width:200px; display:block; margin:0 6px 8px; }
+  .title { font-size:30px; font-weight:700; letter-spacing:.5px; color:var(--accent); padding:0 6px; }
+  .meta { width:280px; }
+  label { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); padding:0 6px; margin-top:8px; }
+  .row { display:flex; gap:6px; align-items:center; padding:0 6px; margin:4px 0; }
+  .row input { flex:1; min-width:0; border-color:var(--line); font-size:13px; padding:3px 8px; }
+  .parties { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:24px; }
+  table { width:100%; border-collapse:collapse; margin-top:28px; }
+  th { text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); border-bottom:2px solid var(--ink); padding:6px; }
+  td { border-bottom:1px solid var(--line); padding:2px 0; vertical-align:top; }
+  .num { text-align:right; }
+  td.amount { padding:6px; text-align:right; white-space:nowrap; }
+  .del { border:none; background:none; color:var(--muted); padding:4px 8px; }
+  .add { margin-top:8px; }
+  .totals { margin-left:auto; width:300px; margin-top:16px; }
+  .totals div { display:flex; justify-content:space-between; align-items:center; padding:4px 6px; }
+  .totals input { width:70px; text-align:right; }
+  .totals .grand { border-top:2px solid var(--ink); font-weight:700; font-size:16px; margin-top:4px; padding-top:8px; }
+  .notes { margin-top:28px; }
+  dialog { border:1px solid var(--line); border-radius:8px; padding:20px; width:min(620px, 94vw); }
+  dialog ul { list-style:none; padding:0; margin:12px 0; max-height:60vh; overflow:auto; }
+  dialog li { display:flex; gap:8px; align-items:center; padding:6px 0; border-bottom:1px solid var(--line); }
+  dialog li span { flex:1; }
+  dialog li b { font-weight:600; white-space:nowrap; }
+  @media print {
+    body { background:#fff; }
+    .bar, .del, .add, .no-print { display:none !important; }
+    .page { box-shadow:none; margin:0; max-width:none; padding:0; }
+    input, textarea { border:none !important; resize:none; }
+    textarea { field-sizing:content; }
+    input::-webkit-calendar-picker-indicator { display:none; }
+  }
+  @media (max-width:640px) { .top, .parties { display:block; } .meta { width:auto; } .page { padding:20px; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>Invoice Maker</h1>
+  <select id="currency" title="Currency"></select>
+  <button id="newBtn">New</button>
+  <button id="openBtn">Saved…</button>
+  <button id="saveBtn">Save</button>
+  <button id="printBtn" class="primary">Print / PDF</button>
+  <span class="sep"></span>
+  <button id="logoBtn">Logo…</button>
+  <button id="importBtn">Import…</button>
+  <button id="exportBtn">Export backup</button>
+  <input type="file" id="logoFile" accept="image/*" hidden>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+
+<div class="page">
+  <div class="top">
+    <div style="flex:1">
+      <img id="logo" alt="" hidden>
+      <div class="title">INVOICE</div>
+      <label class="no-print">From</label>
+      <textarea data-f="from" rows="6" placeholder="Your name / company&#10;Address&#10;Email, phone, tax ID"></textarea>
+    </div>
+    <div class="meta">
+      <label>Invoice #</label><input data-f="number">
+      <label>Date</label><input data-f="date" type="date">
+      <label>Due date</label><input data-f="due" type="date">
+    </div>
+  </div>
+
+  <div class="parties">
+    <div>
+      <label>Bill to</label>
+      <div class="row no-print">
+        <input id="clientSearch" list="clientList" type="search" placeholder="Search clients…" autocomplete="off">
+        <datalist id="clientList"></datalist>
+        <button id="saveClient" class="small" title="Save these details as a client">Save client</button>
+        <button id="deleteClient" class="small danger" title="Delete the chosen client">Delete</button>
+      </div>
+      <textarea data-f="billTo" rows="6" placeholder="Client name&#10;Address"></textarea>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Description</th><th class="num" style="width:80px">Qty</th><th class="num" style="width:110px">Rate</th><th class="num" style="width:120px">Amount</th><th style="width:30px"></th></tr></thead>
+    <tbody id="items"></tbody>
+  </table>
+  <datalist id="services"></datalist>
+  <button class="add" id="addItem">+ Add line</button>
+
+  <div class="totals">
+    <div class="grand"><span>Total</span><span id="total"></span></div>
+  </div>
+
+  <div class="notes">
+    <div class="parties" style="margin-top:0">
+      <div><label>Description</label><textarea data-f="notes" placeholder="Sponsored post published at: https://…"></textarea></div>
+      <div><label>Terms</label><textarea data-f="terms"></textarea></div>
+    </div>
+  </div>
+</div>
+
+<dialog id="savedDlg">
+  <strong>Saved invoices</strong>
+  <ul id="savedList"></ul>
+  <button onclick="savedDlg.close()">Close</button>
+</dialog>
+
+<script>
+const STORE = 'invoiceMaker.saved', DRAFT = 'invoiceMaker.draft';
+const CLIENTS = 'invoiceMaker.clients', SETTINGS = 'invoiceMaker.settings';
+const CURRENCIES = ['USD','EUR','GBP','VND','AUD','CAD','SGD','JPY','INR','CHF'];
+const $ = s => document.querySelector(s);
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
+const num = v => parseFloat(v) || 0;
+const read = (k, def) => JSON.parse(localStorage.getItem(k) || 'null') ?? def;
+const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const loadAll = () => read(STORE, {});
+const loadClients = () => read(CLIENTS, {});
+const settings = () => read(SETTINGS, {});
+
+let inv;
+const shared = location.hash.startsWith('#invoice=') ? JSON.parse(decodeURIComponent(location.hash.slice(9))) : null;
+
+function nextNumber() {
+  const nums = Object.values(loadAll()).map(s => s.number).filter(n => /^\d+$/.test(n));
+  if (!nums.length) return '0001';
+  const max = Math.max(...nums.map(Number));
+  return String(max + 1).padStart(Math.max(...nums.map(n => n.length)), '0');
+}
+
+function blank() {
+  const s = settings();
+  return {
+    id: crypto.randomUUID(), number: nextNumber(), date: today(), due: addDays(today(), 7),
+    from: s.from || '', terms: s.terms || '', currency: s.currency || 'USD', customerId: '',
+    billTo: '', notes: '',
+    items: [{ desc: '', qty: 1, rate: '' }],
+  };
+}
+
+function totals(v) {
+  return { total: v.items.reduce((t, it) => t + num(it.qty) * num(it.rate), 0) };
+}
+
+function services() {
+  const count = {};
+  Object.values(loadAll()).forEach(v => v.items.forEach(it => { if (it.desc) count[it.desc] = (count[it.desc] || 0) + 1; }));
+  return Object.keys(count).sort((a, b) => count[b] - count[a]);
+}
+
+// The same service is priced differently per client, so prefer this client's last price.
+function lastRate(desc, customerId) {
+  const past = Object.values(loadAll()).filter(v => v.id !== inv.id).sort((a, b) => b.date.localeCompare(a.date));
+  const find = list => list.flatMap(v => v.items).find(it => it.desc === desc)?.rate;
+  return find(past.filter(v => customerId && v.customerId === customerId)) ?? find(past);
+}
+
+function fmt(n, currency = inv.currency) {
+  try { return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(n); }
+  catch { return n.toFixed(2); }
+}
+
+function renderLogo() {
+  const logo = shared?.logo || settings().logo;
+  $('#logo').hidden = !logo;
+  if (logo) $('#logo').src = logo;
+}
+
+// Search box values must be unique, so repeated names get the email or a number.
+function clientLabels() {
+  const list = Object.values(loadClients()).sort((a, b) => a.name.localeCompare(b.name));
+  const seen = {}, labels = {};
+  list.forEach(c => {
+    let label = c.name;
+    if (seen[label]) label += ' – ' + (c.billTo.split('\n').find(l => l.includes('@')) || seen[c.name] + 1);
+    seen[c.name] = (seen[c.name] || 0) + 1;
+    labels[c.id] = label;
+  });
+  return labels;
+}
+
+function renderClients() {
+  const labels = clientLabels(), clients = loadClients();
+  const list = $('#clientList');
+  list.innerHTML = '';
+  Object.entries(labels).forEach(([id, label]) => {
+    const o = new Option(label);
+    o.label = clients[id].billTo.split('\n').slice(1).filter(Boolean).join(' · ');
+    list.append(o);
+  });
+  $('#clientSearch').value = labels[inv.customerId] || '';
+  $('#deleteClient').disabled = !labels[inv.customerId];
+}
+
+function pickClient(value) {
+  const labels = clientLabels();
+  const id = Object.keys(labels).find(k => labels[k] === value);
+  if (id) {
+    inv.customerId = id;
+    inv.billTo = loadClients()[id].billTo;
+    render();
+  } else if (!value) {
+    inv.customerId = '';
+    renderClients();
+    update();
+  }
+}
+
+function deleteClient() {
+  const clients = loadClients(), c = clients[inv.customerId];
+  if (!c || !confirm(`Delete client "${c.name}"? Invoices keep their Bill to details.`)) return;
+  delete clients[c.id];
+  write(CLIENTS, clients);
+  inv.customerId = '';
+  renderClients();
+  update();
+}
+
+function render() {
+  document.querySelectorAll('[data-f]').forEach(el => el.value = inv[el.dataset.f] ?? '');
+  $('#currency').value = inv.currency;
+  renderClients();
+  $('#services').innerHTML = '';
+  services().forEach(s => $('#services').append(new Option(s)));
+  const body = $('#items');
+  body.innerHTML = '';
+  inv.items.forEach((it, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input data-k="desc" list="services" placeholder="Service"></td>
+      <td><input data-k="qty" type="number" step="any" class="num"></td>
+      <td><input data-k="rate" type="number" step="any" class="num"></td>
+      <td class="amount"></td><td><button class="del" title="Remove">✕</button></td>`;
+    tr.querySelectorAll('[data-k]').forEach(el => {
+      el.value = it[el.dataset.k];
+      el.oninput = () => {
+        it[el.dataset.k] = el.value;
+        if (el.dataset.k === 'desc' && !num(it.rate)) {
+          const rate = lastRate(el.value, inv.customerId);
+          if (rate != null) { it.rate = rate; tr.querySelector('[data-k="rate"]').value = rate; }
+        }
+        update();
+      };
+    });
+    tr.querySelector('.del').onclick = () => { inv.items.splice(i, 1); render(); };
+    body.appendChild(tr);
+  });
+  update();
+}
+
+function update() {
+  const rows = $('#items').rows;
+  inv.items.forEach((it, i) => rows[i].querySelector('.amount').textContent = fmt(num(it.qty) * num(it.rate)));
+  $('#total').textContent = fmt(totals(inv).total);
+  if (!shared) write(DRAFT, inv);
+  document.title = `${inv.number || 'Invoice'}${inv.billTo ? ' – ' + inv.billTo.split('\n')[0] : ''}`;
+}
+
+function save() {
+  const all = loadAll();
+  all[inv.id] = { ...inv, savedAt: Date.now() };
+  write(STORE, all);
+  write(SETTINGS, { ...settings(), from: inv.from, terms: inv.terms, currency: inv.currency });
+}
+
+function showSaved() {
+  const clients = loadClients();
+  const all = Object.values(loadAll()).sort((a, b) => b.number.localeCompare(a.number, undefined, { numeric: true }));
+  const ul = $('#savedList');
+  ul.innerHTML = all.length ? '' : '<li><span>No saved invoices yet.</span></li>';
+  all.forEach(s => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span></span><b></b><button>Open</button><button>Copy</button><button class="danger">Delete</button>`;
+    const who = clients[s.customerId]?.name || s.billTo.split('\n')[0] || '(no client)';
+    li.querySelector('span').textContent = `${s.number} · ${who} · ${s.date}`;
+    li.querySelector('b').textContent = fmt(totals(s).total, s.currency);
+    const [open, copy, del] = li.querySelectorAll('button');
+    open.onclick = () => { inv = structuredClone(s); render(); savedDlg.close(); };
+    copy.onclick = () => {
+      const b = blank();
+      inv = { ...structuredClone(s), id: b.id, number: b.number, date: b.date, due: b.due, from: b.from, notes: '' };
+      render(); savedDlg.close();
+    };
+    del.onclick = () => {
+      if (!confirm(`Delete ${s.number}?`)) return;
+      const a = loadAll(); delete a[s.id]; write(STORE, a); showSaved();
+    };
+    ul.appendChild(li);
+  });
+  if (!savedDlg.open) savedDlg.showModal();
+}
+
+function saveClient() {
+  if (!inv.billTo.trim()) return alert('Fill in "Bill to" first.');
+  const clients = loadClients();
+  const existing = clients[inv.customerId];
+  if (existing && !confirm(`Update client "${existing.name}" with these details?`)) return;
+  const id = existing ? existing.id : crypto.randomUUID();
+  clients[id] = { id, name: existing?.name || inv.billTo.split('\n')[0].trim(), billTo: inv.billTo };
+  write(CLIENTS, clients);
+  inv.customerId = id;
+  renderClients();
+  update();
+}
+
+function exportBackup() {
+  const data = { app: 'invoice-maker', version: 1, settings: settings(),
+    clients: Object.values(loadClients()), invoices: Object.values(loadAll()) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = `invoice-maker-backup-${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return alert('This file is not valid JSON.'); }
+  if (data?.app !== 'invoice-maker') return alert('This is not an Invoice Maker backup.');
+  if (!confirm(`Import ${data.invoices.length} invoices and ${data.clients.length} clients? Items with the same ID are replaced by the newer copy.`)) return;
+
+  const all = loadAll();
+  data.invoices.forEach(v => { if (!all[v.id] || (v.savedAt || 0) >= (all[v.id].savedAt || 0)) all[v.id] = v; });
+  write(STORE, all);
+  const clients = loadClients();
+  data.clients.forEach(c => clients[c.id] = c);
+  write(CLIENTS, clients);
+  write(SETTINGS, { ...settings(), ...Object.fromEntries(Object.entries(data.settings || {}).filter(([, v]) => v)) });
+
+  renderLogo();
+  if (!inv.billTo && !inv.items.some(it => it.desc)) inv = blank();
+  render();
+  alert('Import done.');
+}
+
+CURRENCIES.forEach(c => $('#currency').add(new Option(c, c)));
+$('#currency').onchange = e => { inv.currency = e.target.value; update(); };
+document.querySelectorAll('[data-f]').forEach(el => el.oninput = () => { inv[el.dataset.f] = el.value; update(); });
+$('#clientSearch').oninput = e => pickClient(e.target.value);
+$('#deleteClient').onclick = deleteClient;
+$('#saveClient').onclick = saveClient;
+$('#addItem').onclick = () => { inv.items.push({ desc: '', qty: 1, rate: '' }); render(); };
+$('#newBtn').onclick = () => { inv = blank(); render(); };
+$('#saveBtn').onclick = () => { save(); $('#saveBtn').textContent = 'Saved ✓'; setTimeout(() => $('#saveBtn').textContent = 'Save', 1200); };
+$('#openBtn').onclick = showSaved;
+$('#printBtn').onclick = () => { save(); window.print(); };
+$('#exportBtn').onclick = exportBackup;
+$('#importBtn').onclick = () => $('#importFile').click();
+$('#importFile').onchange = e => { if (e.target.files[0]) importBackup(e.target.files[0]); e.target.value = ''; };
+$('#logoBtn').onclick = () => $('#logoFile').click();
+$('#logoFile').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { write(SETTINGS, { ...settings(), logo: r.result }); renderLogo(); };
+  r.readAsDataURL(f);
+  e.target.value = '';
+};
+
+inv = shared?.invoice || read(DRAFT, null) || blank();
+inv.customerId ??= '';
+renderLogo();
+render();
+</script>
+</body>
+</html>
