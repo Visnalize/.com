@@ -1,6 +1,4 @@
 <template>
-    <component :is="'script'" async crossorigin="anonymous"
-        :src="'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-' + ADSENSE_ID" />
     <div class="sponsor-slot" :class="slotClass">
         <div class="ad-container" :class="{ 'is-empty': state === 'empty' }">
             <ins ref="insRef" class="adsbygoogle" style="display: block" data-ad-slot="3336580675"
@@ -15,9 +13,6 @@
             <a v-else class="placeholder" href="/services#advertising">Place your ad</a>
         </template>
     </div>
-    <component :is="'script'">
-        (adsbygoogle = window.adsbygoogle || []).push({});
-    </component>
 </template>
 
 <script setup lang="ts">
@@ -27,12 +22,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue';
 import { AD_FILL_TIMEOUT, ADSENSE_ID } from '../../constants';
 import useAppPicks, { claimPicks, type AppPick as PickData } from '../../composables/useAppPicks';
 import AppPick from '../misc/AppPick.vue';
-
-declare global {
-    interface Window {
-        adsbygoogle: any[];
-    }
-}
+import { loadAdSense, pushAd } from '../../utils/adsense';
 
 type Format = 'horizontal' | 'rectangle' | 'vertical';
 type AdState = 'pending' | 'filled' | 'empty';
@@ -71,6 +61,7 @@ let observer: MutationObserver | undefined
 let timer: ReturnType<typeof setTimeout> | undefined
 /** Set once AdSense itself reported a status, which nothing should override. */
 let settled = false
+let unmounted = false
 
 const apply = (next: AdState, final: boolean) => {
     if (settled) return;
@@ -99,9 +90,11 @@ const apply = (next: AdState, final: boolean) => {
 
 const readStatus = (el: HTMLElement) => el.getAttribute('data-ad-status')
 
-onMounted(() => {
+onMounted(async () => {
     const el = insRef.value;
     if (!el) return;
+
+    pushAd();
 
     const status = readStatus(el);
     if (status) return apply(status === 'filled' ? 'filled' : 'empty', true);
@@ -112,12 +105,16 @@ onMounted(() => {
     })
     observer.observe(el, { attributes: true, attributeFilter: ['data-ad-status'] })
 
+    await loadAdSense();
+    if (settled || unmounted) return;
+
     // Timing out is only a guess, so keep watching: an ad that arrives late
     // still takes the slot back from the fallback.
     timer = setTimeout(() => apply('empty', false), AD_FILL_TIMEOUT)
 })
 
 onBeforeUnmount(() => {
+    unmounted = true;
     observer?.disconnect();
     clearTimeout(timer);
 })
