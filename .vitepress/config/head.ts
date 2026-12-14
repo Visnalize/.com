@@ -1,4 +1,5 @@
 import { HeadConfig } from "vitepress";
+import { ADSENSE_ID } from "../theme/constants";
 import { organizationSchema } from "./schema";
 
 const head: HeadConfig[] = [
@@ -73,6 +74,16 @@ const head: HeadConfig[] = [
     "script",
     {},
     "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', 'G-TRC2SF4L67');",
+  ],
+
+  // Adsense ----------------------------------------------------------------
+  [
+    "script",
+    {
+      async: "true",
+      "data-ad-client": "ca-pub-" + ADSENSE_ID,
+      src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+    },
   ],
 ];
 

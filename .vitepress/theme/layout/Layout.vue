@@ -22,7 +22,6 @@
 </template>
 
 <script setup lang="ts">
-import useCustomData from '@composables/useCustomData';
 import { toastBlogSponsor } from '@composables/useToast';
 import mediumZoom, { ZoomSelector } from 'medium-zoom';
 import { useData, useRoute } from 'vitepress';
@@ -35,11 +34,9 @@ import DocAfter from './DocAfter.vue';
 import DocBefore from './DocBefore.vue';
 import LayoutFooter from './LayoutFooter.vue';
 import NotFound from './NotFound.vue';
-import { loadAdSense } from '../utils/adsense';
 
 const route = useRoute()
 const { page, isDark } = useData()
-const { enableAds } = useCustomData()
 const toasted = ref(false)
 
 const attachZoom = () => {
@@ -59,10 +56,7 @@ const attachZoom = () => {
     mediumZoom(selector, { margin: 16, background: 'var(--vp-c-bg-soft)' })
 }
 
-onMounted(() => {
-    attachZoom()
-    watch(enableAds, (enabled) => enabled && loadAdSense(), { immediate: true })
-});
+onMounted(attachZoom);
 
 watch(() => route.path, () => {
     nextTick(attachZoom)
