@@ -18,6 +18,21 @@ Annotation: <Notation icon="android" list />, <Notation icon="ios" list />, <Not
 
 ## 2026
 
+### `1.8.0` (Dec 18, 2026)
+
+- Added Call register (Menu > Call register)
+  - Missed calls, received calls and dialled numbers
+  - Call duration and Delete recent call lists
+- Added Speed dialling (Menu > Contacts > Speed dials). Turn it on in Menu > Settings > Call settings > Speed dialling
+- Added Fake calling and Fake messaging (Menu > Settings > Call settings)
+- Added support for typing `+` in phone numbers, and holding C to clear a number
+- Improved pixel rendering for the welcome screen, screensavers and search screens
+- Fixed saving a tone right after scrolling to it
+- Fixed an error loop when a tone could not load
+- Fixed rare crashes on phones with no SMS app or no WebView <Notation icon="android" />
+- Fixed shortcut icons looking small on some launchers <Notation icon="android" />
+- Several other bug fixes and improvements
+
 ### `1.7.0` (Oct 12, 2026)
 
 - Enhanced visuals and graphics for a more realistic experience
