@@ -16,6 +16,14 @@ Annotation: <Notation icon="android" list />, <Notation icon="ios" list />, <Not
 
 ## 2026
 
+### `1.4.0` (Dec 20, 2026)
+
+- New in Settings: choose your pal's bedtime, at any hours, even in the day.
+- New in Settings: busy hours. Pick the days and hours when you can't care for your pal: it makes no calls or reminders then, and its food and fun wait.
+- Winter is here: from December 1 to January 6, snow falls on the screen and your pal wears a warm hat. From December 25, your pal brings a gift: the new Frost screen color.
+- Fixed a crash on some phones while the widgets update in the background. <Notation icon="android" />
+- Picking the app for an icon no longer freezes the app on slower phones. <Notation icon="android" />
+
 ### `1.3.1` (Dec 8, 2026)
 
 - Fixed a crash on some phones that could stop the widgets and the live wallpaper. <Notation icon="android" />
