@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildInvoice, findClient, nextNumber } from './make-invoice.mjs';
+import { buildInvoice, findClient, nextNumber, pdfName } from './make-invoice.mjs';
 
 const ledger = () => ({
   settings: { from: 'Visnalize', currency: 'USD', terms: '' },
@@ -46,4 +46,8 @@ test('a new client needs a bill-to and a price', () => {
   assert.equal(newClient.name, 'New Co');
   assert.equal(invoice.items[0].rate, 50);
   assert.equal(invoice.notes, 'Sponsored post published at: https://x/1');
+});
+
+test('PDF name is only the invoice number', () => {
+  assert.equal(pdfName('0058'), 'Invoice 0058.pdf');
 });

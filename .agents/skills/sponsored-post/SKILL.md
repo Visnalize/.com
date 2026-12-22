@@ -204,7 +204,7 @@ node .agents/skills/sponsored-post/make-invoice.mjs --client "<client>" --url ht
 - Use `--item` only for an extra line the user named, with a description already used in past invoices, for example `Sponsored post: remove tag`.
 - A pack of posts goes on one invoice: repeat `--url` once per post.
 
-The script reads `/Volumes/DevSSD/Projects/invoices/invoice-maker-backup.json`, gives the next invoice number, prints the PDF with the invoice app's layout (`invoice-maker.html` in this skill folder), and adds the invoice to that file. It writes `Invoice <number> - <client>.pdf` to the same folder. If the script cannot find the folder, check the DevSSD drive is mounted.
+The script reads `/Volumes/DevSSD/Projects/invoices/invoice-maker-backup.json`, gives the next invoice number, prints the PDF with the invoice app's layout (`invoice-maker.html` in this skill folder), and adds the invoice to that file. It writes `Invoice <number>.pdf` to the same folder. Payoneer refuses other file names. If the script cannot find the folder, check the DevSSD drive is mounted.
 
 If the script fails, do not retry with guessed values. Report the error and point the user to "Invoice by hand" below. The post is already published, so still do step 8.
 
@@ -215,7 +215,7 @@ Give the user, in this order:
 - Published URL: `https://visnalize.com/blog/<slug>`, no `.md`, `cleanUrls` is on.
 - PR link and branch name.
 - The cover image credit line, so they can tell the client which image was used.
-- Invoice number, total, due date, and the PDF as a Markdown link the user can click: `[Invoice <number> - <client>.pdf](/Volumes/DevSSD/Projects/invoices/Invoice%20<number>%20-%20<client>.pdf)`. Use the absolute path the script prints with every space written as `%20`. Do not use a `file://` link, VS Code does not open it. The script also shows the PDF in Finder, so the folder is already open.
+- Invoice number, total, due date, and the PDF as a Markdown link the user can click: `[Invoice <number>.pdf](/Volumes/DevSSD/Projects/invoices/Invoice%20<number>.pdf)`. Use the absolute path the script prints with every space written as `%20`. Do not use a `file://` link, VS Code does not open it. The script also shows the PDF in Finder, so the folder is already open.
 - A reminder to open the invoice app, click Import… and choose `invoice-maker-backup.json`, so the app has the invoice too.
 - A reminder that payment is due within 5 working days of publishing.
 

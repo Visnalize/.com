@@ -273,7 +273,7 @@ function update() {
   inv.items.forEach((it, i) => rows[i].querySelector('.amount').textContent = fmt(num(it.qty) * num(it.rate)));
   $('#total').textContent = fmt(totals(inv).total);
   if (!shared) write(DRAFT, inv);
-  document.title = `${inv.number || 'Invoice'}${inv.billTo ? ' – ' + inv.billTo.split('\n')[0] : ''}`;
+  document.title = `Invoice ${inv.number || ''}`.trim();
 }
 
 function save() {

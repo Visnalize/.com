@@ -30,6 +30,9 @@ const USAGE = `Make an invoice for a sponsored post order.
 
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10); };
 
+// Payoneer refuses invoice uploads whose file name has more than the number.
+export const pdfName = (number) => `Invoice ${number}.pdf`;
+
 export function nextNumber(invoices) {
   const nums = invoices.map(v => v.number).filter(n => /^\d+$/.test(n));
   if (!nums.length) return '0001';
@@ -124,15 +127,15 @@ function main() {
 
   const outDir = resolve(a.out || STORE_DIR);
   mkdirSync(outDir, { recursive: true });
-  const base = join(outDir, `Invoice ${invoice.number} - ${client.name.replace(/[\\/:*?"<>|]/g, '')}`);
-  printPdf(invoice, ledger.settings?.logo, base + '.pdf');
+  const pdf = join(outDir, pdfName(invoice.number));
+  printPdf(invoice, ledger.settings?.logo, pdf);
 
   if (newClient) ledger.clients.push(newClient);
   ledger.invoices.push(invoice);
   writeJson(ledgerPath, ledger);
 
-  console.log(`${summary}\nPDF:    ${base}.pdf\nLedger: ${ledgerPath}`);
-  if (process.platform === 'darwin' && !a['no-reveal']) execFileSync('open', ['-R', base + '.pdf']);
+  console.log(`${summary}\nPDF:    ${pdf}\nLedger: ${ledgerPath}`);
+  if (process.platform === 'darwin' && !a['no-reveal']) execFileSync('open', ['-R', pdf]);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
