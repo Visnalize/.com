@@ -16,6 +16,14 @@ Annotation: <Notation icon="android" list />, <Notation icon="ios" list />, <Not
 
 ## 2026
 
+### `1.5.0` (Dec 31, 2026)
+
+- Party time: when your pal becomes an adult, confetti falls on the screen until the end of the next day.
+- Lunar New Year: from the eve to day 7, lanterns hang on the screen. From the first day, your pal brings a gift: the new Lantern screen color.
+- Spring: from March 20 to April 10, petals fall and a sprout grows on your pal's head.
+- New Year: from January 1 to 6, there are fireworks and a party hat. Winter now ends on December 31.
+- Fixed crashes and freezes on some phones. <Notation icon="android" />
+
 ### `1.4.0` (Dec 20, 2026)
 
 - New in Settings: choose your pal's bedtime, at any hours, even in the day.
