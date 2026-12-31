@@ -124,6 +124,21 @@ export const BrickPals = {
   },
 } satisfies Record<string, Link>;
 
+export const AeroHome = {
+  Overview: {
+    text: "Overview",
+    link: "/aerohome",
+  },
+  Terms: {
+    text: "Terms of Use",
+    link: "/aerohome/terms",
+  },
+  Privacy: {
+    text: "Privacy Policy",
+    link: "/aerohome/privacy",
+  },
+} satisfies Record<string, Link>;
+
 export const Resources = {
   Index: {
     text: "Resources",

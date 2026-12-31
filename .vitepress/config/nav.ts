@@ -1,6 +1,7 @@
 import { DefaultTheme } from "vitepress";
 import {
   AboutVisnalize,
+  AeroHome,
   Brick1100,
   BrickPals,
   Metrics,
@@ -62,6 +63,10 @@ const navItems: DefaultTheme.Config["nav"] = [
   {
     text: "More",
     items: [
+      {
+        text: 'Aero Home <span class="nav-badge">New</span>',
+        items: [AeroHome.Overview, AeroHome.Terms, AeroHome.Privacy],
+      },
       AboutVisnalize,
       Services,
       Metrics,

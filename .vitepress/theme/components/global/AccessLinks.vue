@@ -35,6 +35,9 @@ const LinkMap = {
         "https://play.google.com/store/apps/details?id=com.visnalize.brickpals",
         "https://apps.apple.com/us/app/id6824972835",
     ],
+    aerohome: [
+        "https://play.google.com/store/apps/details?id=com.visnalize.aerohome",
+    ],
 };
 
 /** Apps with a QR code image at /assets/<app>-qr.svg. */

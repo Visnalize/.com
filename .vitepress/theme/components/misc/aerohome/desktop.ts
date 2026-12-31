@@ -1,0 +1,114 @@
+import { useData } from "vitepress";
+import { inject, InjectionKey, onMounted, provide, reactive, ref, watch } from "vue";
+import explorerIcon from "./assets/icon-explorer.webp";
+import personalizeIcon from "./assets/icon-personalize.webp";
+import programsIcon from "./assets/icon-programs.webp";
+import starIcon from "./assets/icon-star.webp";
+import phoneCrystal from "./assets/phone-crystal.webp";
+import phoneHome from "./assets/phone-home.webp";
+import phoneNoir from "./assets/phone-noir.webp";
+import phoneOnyx from "./assets/phone-onyx.webp";
+import thumbAurora from "./assets/thumb-aurora.webp";
+import thumbDew from "./assets/thumb-dew.webp";
+import thumbEarth from "./assets/thumb-earth.webp";
+import thumbSea from "./assets/thumb-sea.webp";
+import wallpaperAurora from "./assets/wallpaper-aurora.webp";
+import wallpaperDew from "./assets/wallpaper-dew.webp";
+import wallpaperEarth from "./assets/wallpaper-earth.webp";
+import wallpaperSea from "./assets/wallpaper-sea.webp";
+
+export interface DesktopTheme {
+  id: string;
+  name: string;
+  wallpaper: string;
+  thumb: string;
+  /** Capture of the app with this theme on. */
+  phone: string;
+  glass: string;
+  isDark: boolean;
+  /** Shows the whole picture on black, for one that looks bad when cropped. */
+  isWholePicture?: boolean;
+}
+
+export const themes: DesktopTheme[] = [
+  { id: "sea", name: "Aero", wallpaper: wallpaperSea, thumb: thumbSea, phone: phoneHome, glass: "#aad1fb", isDark: false },
+  { id: "crystal", name: "Crystal", wallpaper: wallpaperDew, thumb: thumbDew, phone: phoneCrystal, glass: "#b3e165", isDark: true },
+  { id: "noir", name: "Aero Noir", wallpaper: wallpaperEarth, thumb: thumbEarth, phone: phoneNoir, glass: "#4a4a4a", isDark: true, isWholePicture: true },
+  { id: "onyx", name: "Onyx", wallpaper: wallpaperAurora, thumb: thumbAurora, phone: phoneOnyx, glass: "#16241f", isDark: true },
+];
+
+const [lightTheme] = themes;
+const darkTheme = themes.find(({ id }) => id === "noir")!;
+
+/** The app's own glass colors, in the order it lists them. */
+export const glassColors = [
+  { name: "Sky", value: "#aad1fb" },
+  { name: "Twilight", value: "#5986ca" },
+  { name: "Sea", value: "#61d4d7" },
+  { name: "Leaf", value: "#6bc35b" },
+  { name: "Lime", value: "#b3e165" },
+  { name: "Sun", value: "#fcec8a" },
+  { name: "Pumpkin", value: "#f0b85b" },
+  { name: "Ruby", value: "#d35352" },
+  { name: "Fuchsia", value: "#fb83cb" },
+  { name: "Blush", value: "#fbd7f9" },
+  { name: "Violet", value: "#9f81bf" },
+  { name: "Lavender", value: "#d9c8db" },
+  { name: "Taupe", value: "#cbc2a5" },
+  { name: "Chocolate", value: "#8c6a6b" },
+  { name: "Slate", value: "#ababab" },
+  { name: "Frost", value: "#e9e9e9" },
+];
+
+export type WindowId = "explorer" | "programs" | "personalize" | "ultimate";
+
+export const windows: { id: WindowId; title: string; icon: string }[] = [
+  { id: "explorer", title: "File Explorer", icon: explorerIcon },
+  { id: "programs", title: "Programs", icon: programsIcon },
+  { id: "personalize", title: "Personalization", icon: personalizeIcon },
+  { id: "ultimate", title: "Free and Ultimate", icon: starIcon },
+];
+
+const createDesktop = () => {
+  const { isDark } = useData();
+  const theme = ref(lightTheme);
+  const glass = ref(lightTheme.glass);
+  const isReady = ref(false);
+  const isStartOpen = ref(false);
+  const closed = reactive(new Set<WindowId>());
+  let latestPick = 0;
+
+  /** Waits for the wallpaper, so the page never fades to an empty desktop. */
+  const pickTheme = async (next: DesktopTheme) => {
+    const pick = ++latestPick;
+    const image = new Image();
+    image.src = next.wallpaper;
+    await image.decode().catch(() => undefined);
+    if (pick !== latestPick) return;
+    theme.value = next;
+    glass.value = next.glass;
+  };
+
+  const matchSite = () => pickTheme(isDark.value ? darkTheme : lightTheme);
+
+  // The server does not know the visitor's mode, so the first match waits for mount.
+  onMounted(async () => {
+    if (isDark.value) await matchSite();
+    isReady.value = true;
+  });
+  watch(isDark, matchSite);
+
+  return { theme, glass, isReady, isStartOpen, closed, pickTheme };
+};
+
+type Desktop = ReturnType<typeof createDesktop>;
+
+const DESKTOP: InjectionKey<Desktop> = Symbol("aerohome-desktop");
+
+export const provideDesktop = () => {
+  const desktop = createDesktop();
+  provide(DESKTOP, desktop);
+  return desktop;
+};
+
+export const useDesktop = () => inject(DESKTOP)!;
