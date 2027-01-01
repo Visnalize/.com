@@ -26,6 +26,8 @@ export interface DesktopTheme {
   id: ThemeId;
   name: string;
   wallpaper: string;
+  /** The wallpaper's main colors, shown until it loads, so text on it stays readable. */
+  wallpaperColors: string;
   thumb: string;
   /** Capture of the app with this theme on. */
   phone: string;
@@ -40,10 +42,10 @@ export interface DesktopTheme {
 export const getHeroPhone = (theme: DesktopTheme) => theme.phoneWithoutNote ?? theme.phone;
 
 export const themes: DesktopTheme[] = [
-  { id: "sea", name: "Aero", wallpaper: wallpaperSea, thumb: thumbSea, phone: phoneHome, phoneWithoutNote: phoneHomeNoNote, glass: "#aad1fb", isDark: false },
-  { id: "crystal", name: "Crystal", wallpaper: wallpaperDew, thumb: thumbDew, phone: phoneCrystal, glass: "#aad1fb", isDark: true },
-  { id: "noir", name: "Aero Noir", wallpaper: wallpaperEarth, thumb: thumbEarth, phone: phoneNoir, phoneWithoutNote: phoneNoirNoNote, glass: "#ababab", isDark: true, isWholePicture: true },
-  { id: "onyx", name: "Onyx", wallpaper: wallpaperAurora, thumb: thumbAurora, phone: phoneOnyx, glass: "#aad1fb", isDark: true },
+  { id: "sea", name: "Aero", wallpaper: wallpaperSea, wallpaperColors: "linear-gradient(#9ed2fe 10%, #c1e1fb 30%, #dde6f0 50%, #8eacd4 70%, #406ea9 90%)", thumb: thumbSea, phone: phoneHome, phoneWithoutNote: phoneHomeNoNote, glass: "#aad1fb", isDark: false },
+  { id: "crystal", name: "Crystal", wallpaper: wallpaperDew, wallpaperColors: "linear-gradient(#3d6021 10%, #497027 30%, #6b9149 50%, #7ba84f 70%)", thumb: thumbDew, phone: phoneCrystal, glass: "#aad1fb", isDark: true },
+  { id: "noir", name: "Aero Noir", wallpaper: wallpaperEarth, wallpaperColors: "#000", thumb: thumbEarth, phone: phoneNoir, phoneWithoutNote: phoneNoirNoNote, glass: "#ababab", isDark: true, isWholePicture: true },
+  { id: "onyx", name: "Onyx", wallpaper: wallpaperAurora, wallpaperColors: "linear-gradient(#70a497 10%, #51767c 30%, #4c6082 50%, #697393 70%, #9990a2 90%)", thumb: thumbAurora, phone: phoneOnyx, glass: "#aad1fb", isDark: true },
 ];
 
 const [lightTheme] = themes;

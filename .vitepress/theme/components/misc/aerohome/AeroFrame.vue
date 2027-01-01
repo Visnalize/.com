@@ -28,16 +28,16 @@ defineProps<{
     border-radius: 8px;
     background:
         url("./assets/glass-streaks.webp") top left / max(100%, 802px) auto no-repeat,
-        var(--frame-tint, color-mix(in srgb, var(--glass) 48%, transparent));
+        var(--frame-tint, color-mix(in srgb, var(--glass) var(--frame-alpha), transparent));
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 12px 40px rgba(0, 10, 28, 0.5);
-    -webkit-backdrop-filter: blur(12px) saturate(1.3);
-    backdrop-filter: blur(12px) saturate(1.3);
+    -webkit-backdrop-filter: var(--frame-blur);
+    backdrop-filter: var(--frame-blur);
     transition: background-color 0.4s;
 }
 
 /* Crystal glass is mostly clear white, with a hint of the chosen color. */
 .theme-crystal .aero-frame {
-    --frame-tint: color-mix(in srgb, color-mix(in srgb, var(--glass) 35%, #fff) 55%, transparent);
+    --frame-tint: color-mix(in srgb, color-mix(in srgb, var(--glass) 35%, #fff) calc(var(--frame-alpha) + 7%), transparent);
 }
 
 .title-bar {
@@ -61,11 +61,11 @@ defineProps<{
 .title::before {
     content: "";
     position: absolute;
-    inset: -1px -6px;
+    inset: 4px 0;
     z-index: -1;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.75);
-    filter: blur(6px);
+    box-shadow: 0 0 8px 6px rgba(255, 255, 255, 0.75);
 }
 
 .buttons {

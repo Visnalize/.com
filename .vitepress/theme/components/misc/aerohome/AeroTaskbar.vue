@@ -148,8 +148,8 @@ onMounted(() => {
         var(--glass-tint);
     color: #fff;
     text-shadow: 0 1.5px 4px #000;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
 }
 
 /* Above the Start menu, and a little taller than the bar. The art includes the orb's soft shadow. */

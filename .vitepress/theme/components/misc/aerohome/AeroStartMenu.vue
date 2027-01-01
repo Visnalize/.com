@@ -168,8 +168,8 @@ onMounted(() => matchMedia('(hover: hover)').matches && input.value?.focus({ pre
         url("./assets/glass-streaks.webp") left bottom -52px / 100vw 100vh no-repeat,
         var(--glass-tint);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.33), 0 6px 20px rgba(0, 0, 0, 0.45);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
 }
 
 .programs,

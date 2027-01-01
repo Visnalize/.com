@@ -3,3 +3,20 @@
 
 /
   Link: </llms.txt>; rel="describedby"; type="text/plain", </llms-full.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"
+
+# Built images and fonts carry a content hash in their name, so they never change.
+# Scripts stay out: the rule also covers 404s, and a cached 404 would keep a page broken.
+/assets/:name.:hash.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/:name.:hash.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/:name.:hash.jpg
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/:name.:hash.jpeg
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/:name.:hash.woff2
+  Cache-Control: public, max-age=31536000, immutable

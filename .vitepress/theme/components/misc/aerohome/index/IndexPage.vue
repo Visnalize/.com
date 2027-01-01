@@ -1,8 +1,11 @@
 <template>
     <div ref="desktop" :class="['desktop', `theme-${theme.id}`, { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
         <div class="backdrop" aria-hidden="true">
-            <div class="wallpaper">
-                <CrossfadeImage :class="['picture', { 'is-whole': theme.isWholePicture }]" :src="theme.wallpaper" alt="" />
+            <div class="wallpaper" :style="{ '--wallpaper-colors': theme.wallpaperColors }">
+                <div ref="pictures" :class="['pictures', { 'is-loading': isLoading }]">
+                    <CrossfadeImage :class="['picture', { 'is-whole': theme.isWholePicture }]" :src="theme.wallpaper" alt=""
+                        fetchpriority="high" @load="isLoading = false" />
+                </div>
             </div>
         </div>
 
@@ -23,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import AeroTaskbar from '../AeroTaskbar.vue';
 import CrossfadeImage from '../CrossfadeImage.vue';
 import { provideDesktop } from '../desktop';
@@ -40,7 +43,13 @@ const { theme, glass, isReady } = provideDesktop()
 
 const desktop = ref<HTMLElement | null>(null)
 const hero = ref<HTMLElement | null>(null)
+const pictures = ref<HTMLElement | null>(null)
+const isLoading = ref(false)
 useNavbarOnScroll(hero, desktop)
+
+onMounted(() => {
+    isLoading.value = !pictures.value?.querySelector('img')?.complete
+})
 </script>
 
 <style>
@@ -125,7 +134,11 @@ useNavbarOnScroll(hero, desktop)
     --heading: #003399;
     --link: #0066cc;
     --field-line: #8e9cab;
-    --glass-tint: color-mix(in srgb, var(--glass) 60%, transparent);
+    /* Phones and tablets drop frames when they blur what is behind the glass, so theirs is more solid. */
+    --glass-blur: none;
+    --frame-blur: none;
+    --frame-alpha: 68%;
+    --glass-tint: color-mix(in srgb, var(--glass) 85%, transparent);
     --list-alpha: 1;
     --ink: #06264a;
     --ink-glow: rgba(255, 255, 255, 0.7);
@@ -134,6 +147,15 @@ useNavbarOnScroll(hero, desktop)
     /* Clips at the screen edge, so window shadows stay whole. */
     overflow-x: clip;
     font-family: "Selawik", "Segoe UI", sans-serif;
+}
+
+@media (min-width: 960px) and (hover: hover) {
+    .desktop {
+        --glass-blur: blur(12px);
+        --frame-blur: blur(12px) saturate(1.3);
+        --frame-alpha: 48%;
+        --glass-tint: color-mix(in srgb, var(--glass) 60%, transparent);
+    }
 }
 
 /* Dark windows belong to Aero Noir, which is also what the site's dark mode starts with. */
@@ -166,7 +188,17 @@ useNavbarOnScroll(hero, desktop)
     top: 0;
     height: 100vh;
     overflow: hidden;
-    background: #000;
+    background: var(--wallpaper-colors);
+}
+
+.pictures {
+    height: 100%;
+    transition: opacity 0.6s;
+}
+
+.pictures.is-loading {
+    opacity: 0;
+    transition: none;
 }
 
 .picture {
@@ -184,6 +216,10 @@ useNavbarOnScroll(hero, desktop)
 .dark .desktop:not(.is-ready) {
     --ink: #fff;
     --ink-glow: rgba(0, 0, 0, 0.75);
+}
+
+.dark .desktop:not(.is-ready) .wallpaper {
+    background: #000;
 }
 
 .dark .desktop:not(.is-ready) .picture {

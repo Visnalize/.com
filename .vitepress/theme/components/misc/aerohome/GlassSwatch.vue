@@ -37,7 +37,5 @@ withDefaults(defineProps<{
     border-radius: 10px;
     background: radial-gradient(circle, #0b7bf3 7.5px, transparent 8.5px), rgba(255, 255, 255, 0.6);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 2px 5px rgba(0, 0, 0, 0.3);
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
 }
 </style>
