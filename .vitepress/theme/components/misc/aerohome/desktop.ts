@@ -21,8 +21,10 @@ import wallpaperDew from "./assets/wallpaper-dew.webp";
 import wallpaperEarth from "./assets/wallpaper-earth.webp";
 import wallpaperSea from "./assets/wallpaper-sea.webp";
 
+export type ThemeId = "sea" | "crystal" | "noir" | "onyx";
+
 export interface DesktopTheme {
-  id: string;
+  id: ThemeId;
   name: string;
   wallpaper: string;
   thumb: string;
@@ -40,9 +42,9 @@ export const getHeroPhone = (theme: DesktopTheme) => theme.phoneWithoutNote ?? t
 
 export const themes: DesktopTheme[] = [
   { id: "sea", name: "Aero", wallpaper: wallpaperSea, thumb: thumbSea, phone: phoneHome, phoneWithoutNote: phoneHomeNoNote, glass: "#aad1fb", isDark: false },
-  { id: "crystal", name: "Crystal", wallpaper: wallpaperDew, thumb: thumbDew, phone: phoneCrystal, glass: "#b3e165", isDark: true },
-  { id: "noir", name: "Aero Noir", wallpaper: wallpaperEarth, thumb: thumbEarth, phone: phoneNoir, phoneWithoutNote: phoneNoirNoNote, glass: "#4a4a4a", isDark: true, isWholePicture: true },
-  { id: "onyx", name: "Onyx", wallpaper: wallpaperAurora, thumb: thumbAurora, phone: phoneOnyx, glass: "#16241f", isDark: true },
+  { id: "crystal", name: "Crystal", wallpaper: wallpaperDew, thumb: thumbDew, phone: phoneCrystal, glass: "#aad1fb", isDark: true },
+  { id: "noir", name: "Aero Noir", wallpaper: wallpaperEarth, thumb: thumbEarth, phone: phoneNoir, phoneWithoutNote: phoneNoirNoNote, glass: "#ababab", isDark: true, isWholePicture: true },
+  { id: "onyx", name: "Onyx", wallpaper: wallpaperAurora, thumb: thumbAurora, phone: phoneOnyx, glass: "#aad1fb", isDark: true },
 ];
 
 const [lightTheme] = themes;
@@ -70,13 +72,14 @@ export const glassColors = [
 
 export type WindowId = "start" | "explorer" | "programs" | "personalize" | "ultimate" | "welcome";
 
-export const windows: { id: WindowId; title: string; icon: string }[] = [
-  { id: "start", title: "Start menu", icon: magnifierIcon },
-  { id: "explorer", title: "File Explorer", icon: explorerIcon },
-  { id: "programs", title: "Programs", icon: programsIcon },
-  { id: "personalize", title: "Personalization", icon: personalizeIcon },
-  { id: "ultimate", title: "Free and Ultimate", icon: starIcon },
-  { id: "welcome", title: "Welcome", icon: computerIcon },
+/** `glow` is the light that follows the pointer on the taskbar button, in the icon's main color. */
+export const windows: { id: WindowId; title: string; icon: string; glow: string }[] = [
+  { id: "start", title: "Start menu", icon: magnifierIcon, glow: "#bfe3ff" },
+  { id: "explorer", title: "File Explorer", icon: explorerIcon, glow: "#ffe28a" },
+  { id: "programs", title: "Programs", icon: programsIcon, glow: "#a8d4ff" },
+  { id: "personalize", title: "Personalization", icon: personalizeIcon, glow: "#7fd0ff" },
+  { id: "ultimate", title: "Free and Ultimate", icon: starIcon, glow: "#ffe14d" },
+  { id: "welcome", title: "Welcome", icon: computerIcon, glow: "#8ec4ff" },
 ];
 
 export const getTaskButtonId = (id: WindowId) => `task-${id}`;

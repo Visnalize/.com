@@ -1,5 +1,5 @@
 <template>
-    <div :class="['desktop', { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
+    <div :class="['desktop', `theme-${theme.id}`, { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
         <div class="backdrop" aria-hidden="true">
             <div class="wallpaper">
                 <CrossfadeImage :class="['picture', { 'is-whole': theme.isWholePicture }]" :src="theme.wallpaper" alt="" />
@@ -63,6 +63,40 @@ const { theme, glass, isReady } = provideDesktop()
     font-weight: 400;
     font-display: swap;
 }
+
+/* The app's highlight for rows and tiles: light when pointed at, stronger when chosen. */
+.desktop .list-item {
+    position: relative;
+    z-index: 0;
+}
+
+.desktop .list-item::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 3px solid transparent;
+    opacity: var(--list-alpha);
+}
+
+.desktop .list-item:focus-visible {
+    outline: none;
+}
+
+.desktop .list-item:hover::before,
+.desktop .list-item:focus-visible::before {
+    border-image: url("../assets/art/list-hot.webp") 3 fill;
+}
+
+.desktop .list-item:active::before,
+.desktop .list-item[aria-pressed="true"]::before {
+    border-image: url("../assets/art/list-selected.webp") 3 fill;
+}
+
+.desktop .list-item[aria-pressed="true"]:hover::before,
+.desktop .list-item[aria-pressed="true"]:focus-visible::before {
+    border-image: url("../assets/art/list-hot-selected.webp") 3 fill;
+}
 </style>
 
 <style scoped>
@@ -75,8 +109,8 @@ const { theme, glass, isReady } = provideDesktop()
     --heading: #003399;
     --link: #0066cc;
     --field-line: #8e9cab;
-    --select: linear-gradient(#f2f8fe, #d4e8fc);
-    --select-border: #84acdd;
+    --glass-tint: color-mix(in srgb, var(--glass) 60%, transparent);
+    --list-alpha: 1;
     --ink: #06264a;
     --ink-glow: rgba(255, 255, 255, 0.7);
 
@@ -86,8 +120,9 @@ const { theme, glass, isReady } = provideDesktop()
     font-family: "Selawik", "Segoe UI", sans-serif;
 }
 
-/* The site's dark mode uses the app's own dark look, Aero Noir. */
-.dark .desktop {
+/* Dark windows belong to Aero Noir, which is also what the site's dark mode starts with. */
+.theme-noir,
+.dark .desktop:not(.is-ready) {
     --window: #202124;
     --window-foot: #2a2c30;
     --window-line: #42464d;
@@ -96,8 +131,7 @@ const { theme, glass, isReady } = provideDesktop()
     --heading: #9cc4ff;
     --link: #8ab8ff;
     --field-line: #6d747d;
-    --select: linear-gradient(#3b4654, #2f3a48);
-    --select-border: #6787ad;
+    --list-alpha: 0.3;
 }
 
 .on-dark {

@@ -5,9 +5,13 @@
             <img :src="icon" alt="" width="18" height="18" />
             <span class="title">{{ title }}</span>
             <div class="buttons">
-                <button type="button" class="minimize" :aria-label="`Minimize ${title}`" @click="leave(minimized)" />
+                <button type="button" class="minimize" :aria-label="`Minimize ${title}`" @click="leave(minimized)">
+                    <span class="hot" />
+                </button>
                 <button type="button" class="maximize" :aria-label="`Maximize ${title}`" disabled />
-                <button type="button" class="close" :aria-label="`Close ${title}`" @click="leave(closed)" />
+                <button type="button" class="close" :aria-label="`Close ${title}`" @click="leave(closed)">
+                    <span class="hot" />
+                </button>
             </div>
         </header>
         <div class="client">
@@ -44,12 +48,17 @@ const leave = (state: Set<WindowId>) => {
     border-radius: 8px;
     background:
         url("./assets/glass-streaks.webp") top left / 802px 604px no-repeat,
-        color-mix(in srgb, var(--glass) 48%, transparent);
+        var(--frame-tint, color-mix(in srgb, var(--glass) 48%, transparent));
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 12px 40px rgba(0, 10, 28, 0.5);
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
     backdrop-filter: blur(12px) saturate(1.3);
     opacity: 0;
     transition: background-color 0.4s, opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+
+/* Crystal glass is mostly clear white, with a hint of the chosen color. */
+.theme-crystal .aero-window {
+    --frame-tint: color-mix(in srgb, color-mix(in srgb, var(--glass) 35%, #fff) 55%, transparent);
 }
 
 .is-open {
@@ -114,22 +123,36 @@ const leave = (state: Set<WindowId>) => {
     background: var(--art) 0 calc(var(--state) * -20px) / 100% 80px no-repeat;
 }
 
-.buttons button:hover {
-    --state: 1;
-}
-
-.buttons button:active {
-    --state: 2;
-}
-
 .buttons button:disabled {
     --state: 3;
     cursor: default;
 }
 
+/* As in Windows 7, a button lights up with a soft glow around it, and goes out more slowly. */
+.hot {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 0 5px 5px;
+    background: var(--art) 0 -20px / 100% 80px no-repeat;
+    box-shadow: 0 0 10px 2px var(--halo);
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.buttons button:hover .hot,
+.buttons button:focus-visible .hot {
+    opacity: 1;
+    transition-duration: 0.2s;
+}
+
+.buttons button:active .hot {
+    background-position-y: -40px;
+}
+
 .buttons button::before {
     content: "";
     position: absolute;
+    z-index: 1;
     top: 4px;
     left: calc(50% - 6.25px);
     width: 12.5px;
@@ -140,6 +163,7 @@ const leave = (state: Set<WindowId>) => {
 .buttons .minimize {
     --art: url("./assets/caption-min.webp");
     --glyph: url("./assets/glyph-min.webp");
+    --halo: rgba(90, 200, 255, 0.85);
 }
 
 .buttons .maximize {
@@ -150,6 +174,7 @@ const leave = (state: Set<WindowId>) => {
 .buttons .close {
     --art: url("./assets/caption-close.webp");
     --glyph: url("./assets/glyph-close.webp");
+    --halo: rgba(255, 90, 50, 0.85);
     width: 49px;
 }
 
@@ -171,6 +196,7 @@ const leave = (state: Set<WindowId>) => {
     border-radius: 2px;
     background: var(--window);
     color: var(--window-text);
+    transition: background-color 0.4s, color 0.4s;
 }
 
 @media (prefers-reduced-motion: reduce) {
