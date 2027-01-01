@@ -7,15 +7,9 @@
             <AeroWindow id="explorer" class="window">
                 <WindowText>
                     <template #title>A real file manager, free and built in</template>
-                    <p>
-                        Hold a photo and drag it to another folder, another window or the Recycle Bin.
-                        Changed your mind? Undo the move, or restore a deleted file for 30 days.
-                    </p>
-                    <p>
-                        Keep up to five windows open, snap two side by side on a tablet, and save files
-                        from other apps to the folder you choose.
-                    </p>
-                    <p class="small">The Recycle Bin needs Android 11 or later.</p>
+                    <p>Hold a photo and drag it to another folder, or to a second window next to it.</p>
+                    <p>Made a mistake? Undo it, or restore deleted files for 30 days.</p>
+                    <p class="small">Restoring needs Android 11 or later.</p>
                 </WindowText>
             </AeroWindow>
         </PinnedTrack>

@@ -11,16 +11,12 @@
                     <WindowText>
                         <template #title>Type two letters, open any app</template>
                         <p>
-                            The apps you use most wait at the top of the Start menu, and search finds the rest.
-                            Pin your favorites to the taskbar, and open a jump list to go straight to an app's shortcuts.
+                            The apps you use most are at the top, and search finds the rest.
+                            Swipe up anywhere on the desktop to open it.
                         </p>
-                        <p>
-                            It is made for touch: swipe up for Start, swipe down for notifications, double tap to lock.
-                            You choose what each swipe does.
-                        </p>
-                        <button type="button" class="try" data-opens-start @click="isStartOpen = true">
+                        <AeroButton class="try" data-opens-start @click="isStartOpen = true">
                             Try the Start menu on this page
-                        </button>
+                        </AeroButton>
                     </WindowText>
                 </AeroWindow>
             </div>
@@ -29,6 +25,7 @@
 </template>
 
 <script setup lang="ts">
+import AeroButton from '../AeroButton.vue';
 import AeroWindow from '../AeroWindow.vue';
 import { useDesktop } from '../desktop';
 import DeviceReveal from '../DeviceReveal.vue';
@@ -57,20 +54,6 @@ const { isStartOpen } = useDesktop()
 
 .try {
     margin-top: 1.5rem;
-    padding: 0.5rem 1.1rem;
-    border: 1px solid #3c7fb1;
-    border-radius: 3px;
-    background: linear-gradient(#eaf6fd 48%, #bee6fd 50%, #a7d9f5);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
-    color: #10243a;
-}
-
-.try:hover {
-    background: linear-gradient(#f3fbff 48%, #cdeeff 50%, #b8e4fb);
-}
-
-.try:active {
-    background: linear-gradient(#d5edfa 48%, #98d1ef 50%, #7fc0e4);
 }
 
 @media (min-width: 960px) {

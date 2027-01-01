@@ -6,29 +6,43 @@
         <nav class="taskbar" aria-label="Page sections">
             <button ref="orb" type="button" :class="['orb', { 'is-open': isStartOpen }]" aria-label="Start"
                 :aria-expanded="isStartOpen" @click="isStartOpen = !isStartOpen" />
-            <button v-for="w in windows" :id="getTaskButtonId(w.id)" :key="w.id" type="button"
-                :class="['task', { 'is-open': !closed.has(w.id), 'is-active': w.id === activeId && !closed.has(w.id) && !minimized.has(w.id) }]" :aria-label="w.title"
-                :title="w.title" :style="{ '--glow': w.glow }" @pointermove="movePointerGlow" @click="openWindow(w.id)">
-                <span class="front" />
-                <img :src="w.icon" alt="" width="30" height="30" />
-            </button>
+            <div class="band">
+                <div ref="buttons" class="buttons" @scroll.passive="updateArrows">
+                    <button v-for="w in windows" :id="getTaskButtonId(w.id)" :key="w.id" type="button"
+                        :class="['task', { 'is-open': !closed.has(w.id), 'is-active': w.id === activeId && !closed.has(w.id) && !minimized.has(w.id) }]" :aria-label="w.title"
+                        :title="w.title" :style="{ '--glow': w.glow }" @pointermove="movePointerGlow" @click="openWindow(w.id)">
+                        <span class="front" />
+                        <img :src="w.icon" alt="" width="30" height="30" />
+                    </button>
+                </div>
+            </div>
+            <template v-if="canGoBack || canGoForward">
+                <button type="button" class="arrow back" aria-label="Earlier buttons" :disabled="!canGoBack" @click="turnPage(-1)" />
+                <button type="button" class="arrow forward" aria-label="More buttons" :disabled="!canGoForward" @click="turnPage(1)" />
+            </template>
             <time class="clock">{{ time }}<br>{{ date }}</time>
         </nav>
     </div>
 </template>
 
 <script setup lang="ts">
-import { onClickOutside, useEventListener, useIntervalFn } from '@vueuse/core';
-import { onMounted, ref } from 'vue';
+import { onClickOutside, useEventListener, useIntervalFn, useResizeObserver } from '@vueuse/core';
+import { onMounted, ref, watch } from 'vue';
 import AeroStartMenu from './AeroStartMenu.vue';
 import { getTaskButtonId, useDesktop, WindowId, windows } from './desktop';
 import { useOpenWindow } from './useOpenWindow';
+
+/** From one button to the next: 54px and a 2px gap. */
+const BUTTON_STEP = 56
 
 const { isStartOpen, closed, minimized } = useDesktop()
 const openWindow = useOpenWindow()
 
 const root = ref<HTMLElement | null>(null)
 const orb = ref<HTMLElement | null>(null)
+const buttons = ref<HTMLElement | null>(null)
+const canGoBack = ref(false)
+const canGoForward = ref(false)
 const activeId = ref<WindowId>()
 const time = ref('')
 const date = ref('')
@@ -57,6 +71,35 @@ const updateActive = () => {
     })?.id
 }
 
+const updateArrows = () => {
+    if (!buttons.value) return
+    const { scrollLeft, scrollWidth, clientWidth } = buttons.value
+    canGoBack.value = scrollLeft > 1
+    canGoForward.value = scrollLeft < scrollWidth - clientWidth - 1
+}
+
+const scrollButtons = (left: number) => {
+    const isReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    buttons.value?.scrollTo({ left, behavior: isReduced ? 'auto' : 'smooth' })
+}
+
+/** One button of the old page stays in view, as in the app. */
+const turnPage = (direction: 1 | -1) => {
+    if (!buttons.value) return
+    const page = Math.max(BUTTON_STEP, buttons.value.clientWidth - BUTTON_STEP)
+    scrollButtons(buttons.value.scrollLeft + direction * page)
+}
+
+// Not scrollIntoView, which would also stop the page's own smooth scroll.
+watch(activeId, (id) => {
+    if (!id || !buttons.value) return
+    const { scrollLeft, clientWidth } = buttons.value
+    const start = windows.findIndex((w) => w.id === id) * BUTTON_STEP
+    if (start < scrollLeft) scrollButtons(start)
+    else if (start + BUTTON_STEP > scrollLeft + clientWidth) scrollButtons(start + BUTTON_STEP - clientWidth)
+})
+
+useResizeObserver(buttons, updateArrows)
 onClickOutside(root, () => isStartOpen.value = false, { ignore: ['[data-opens-start]'] })
 useIntervalFn(updateClock, 10_000)
 useEventListener('scroll', updateActive, { passive: true })
@@ -95,7 +138,6 @@ onMounted(() => {
     position: relative;
     display: flex;
     align-items: center;
-    gap: 2px;
     height: 52px;
     padding-left: 64px;
     background:
@@ -149,6 +191,64 @@ onMounted(() => {
     background-image: url("./assets/orb-open.webp");
 }
 
+.band {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Only as wide as whole buttons fill, so none is cut off at the end. */
+.buttons {
+    display: flex;
+    width: 100%;
+    width: round(down, 100%, 56px);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.buttons::-webkit-scrollbar {
+    display: none;
+}
+
+/* The art holds four states from top to bottom: normal, hot, pressed, disabled. The app shows the hot one at rest. */
+.arrow {
+    --state: 1;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 20px;
+    height: 46px;
+}
+
+.arrow::before {
+    content: "";
+    width: 13.5px;
+    height: 10.5px;
+    background: var(--glyph) 0 calc(var(--state) * -10.5px) / 13.5px 42px no-repeat;
+    image-rendering: pixelated;
+}
+
+.arrow.back {
+    --glyph: url("./assets/glyph-task-left.webp");
+}
+
+.arrow.forward {
+    --glyph: url("./assets/glyph-task-right.webp");
+}
+
+.arrow:active {
+    --state: 2;
+}
+
+.arrow:disabled {
+    --state: 3;
+    cursor: default;
+}
+
+.theme-crystal .arrow::before {
+    filter: invert(0.85);
+}
+
 .task {
     --slice: 6;
     --open: url("./assets/art/task-open.webp");
@@ -165,9 +265,10 @@ onMounted(() => {
     position: relative;
     z-index: 0;
     display: grid;
-    flex: 0 1 54px;
+    flex: 0 0 54px;
     place-items: center;
-    min-width: 0;
+    margin-right: 2px;
+    scroll-snap-align: start;
     height: 46px;
 }
 
@@ -242,13 +343,10 @@ onMounted(() => {
 }
 
 .orb:focus-visible,
+.arrow:focus-visible,
 .task:focus-visible {
     outline: 1px dotted #fff;
-}
-
-.task img {
-    width: min(30px, 82%);
-    height: auto;
+    outline-offset: -1px;
 }
 
 .clock {

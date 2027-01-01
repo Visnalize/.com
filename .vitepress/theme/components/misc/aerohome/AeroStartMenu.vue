@@ -96,7 +96,7 @@ const KEYWORDS: Record<WindowId, string> = {
     programs: 'apps accessories',
     personalize: 'themes wallpaper glass colors',
     ultimate: 'price cost pro upgrade',
-    welcome: 'download install get google play',
+    install: 'download get google play welcome setup',
 }
 
 const windowItems = windows.map(({ id, title, icon }) => ({ name: title, icon, window: id }))

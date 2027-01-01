@@ -1,6 +1,5 @@
 import { useData } from "vitepress";
 import { inject, InjectionKey, onMounted, provide, reactive, ref, watch } from "vue";
-import computerIcon from "./assets/icon-computer.webp";
 import explorerIcon from "./assets/icon-explorer.webp";
 import magnifierIcon from "./assets/icon-magnifier.webp";
 import personalizeIcon from "./assets/icon-personalize.webp";
@@ -70,7 +69,7 @@ export const glassColors = [
   { name: "Frost", value: "#e9e9e9" },
 ];
 
-export type WindowId = "start" | "explorer" | "programs" | "personalize" | "ultimate" | "welcome";
+export type WindowId = "start" | "explorer" | "programs" | "personalize" | "ultimate" | "install";
 
 /** `glow` is the light that follows the pointer on the taskbar button, in the icon's main color. */
 export const windows: { id: WindowId; title: string; icon: string; glow: string }[] = [
@@ -79,7 +78,7 @@ export const windows: { id: WindowId; title: string; icon: string; glow: string 
   { id: "programs", title: "Programs", icon: programsIcon, glow: "#a8d4ff" },
   { id: "personalize", title: "Personalization", icon: personalizeIcon, glow: "#7fd0ff" },
   { id: "ultimate", title: "Free and Ultimate", icon: starIcon, glow: "#ffe14d" },
-  { id: "welcome", title: "Welcome", icon: computerIcon, glow: "#8ec4ff" },
+  { id: "install", title: "Install Aero Home", icon: "/assets/logo-aerohome.png", glow: "#8ec4ff" },
 ];
 
 export const getTaskButtonId = (id: WindowId) => `task-${id}`;
