@@ -5,6 +5,7 @@
         <HomeSectionWin7Simu />
         <HomeSectionBrick1100 />
         <HomeSectionBrickPals />
+        <HomeSectionAeroHome />
         <HomeSectionTestimonials />
         <HomeSectionNews />
         <HomeSectionChannel />
@@ -19,6 +20,7 @@ import { useInView } from 'motion-v';
 import { onMounted, onUnmounted, ref, toRef, useTemplateRef } from 'vue';
 import HomeCursor from './HomeCursor.vue';
 import HomeHero from './HomeHero.vue';
+import HomeSectionAeroHome from './HomeSectionAeroHome.vue';
 import HomeSectionBrick1100 from './HomeSectionBrick1100.vue';
 import HomeSectionBrickPals from './HomeSectionBrickPals.vue';
 import HomeSectionChannel from './HomeSectionChannel.vue';

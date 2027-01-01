@@ -21,24 +21,14 @@
 
             <Motion class="section-right hero-section" initial="initial" animate="visible"
                 :transition="buttonTransition">
-                <Motion :variants="buttonAnimation">
-                    <button @click="() => reveal('win7simu')">
-                        <AppIcon app="win7simu" />
-                        <span>Win7 Simu</span>
-                    </button>
-                </Motion>
-                <Motion :variants="buttonAnimation">
-                    <button @click="() => reveal('brick1100')">
-                        <AppIcon app="brick1100" />
-                        <span>Brick 1100</span>
-                    </button>
-                </Motion>
-                <Motion :variants="buttonAnimation">
-                    <button @click="() => reveal('brickpals')">
-                        <AppIcon app="brickpals" />
-                        <span>Brick Pals</span>
-                    </button>
-                </Motion>
+                <div class="apps">
+                    <Motion v-for="app in apps" :key="app" :variants="buttonAnimation">
+                        <button @click="() => reveal(app)">
+                            <AppIcon :app="app" size="128" />
+                            <span>{{ APP_NAMES[app] }}</span>
+                        </button>
+                    </Motion>
+                </div>
             </Motion>
         </Motion>
     </section>
@@ -47,11 +37,15 @@
 <script setup lang="ts">
 import { useScrollProgress } from '@composables/useMotion';
 import { useBreakpoints } from '@composables/useVueUse';
+import { App } from '@utils/types';
 import { $Transition, Motion, Options, transform } from 'motion-v';
 import { inBrowser } from 'vitepress';
 import { computed, ref } from 'vue';
+import { APP_NAMES } from '../../../constants';
 import AppIcon from '../AppIcon.vue';
 import HomeHeroIcon from './HomeHeroIcon.vue';
+
+const apps: App[] = ['win7simu', 'brick1100', 'brickpals', 'aerohome']
 
 const container = ref<HTMLElement | null>(null)
 const { xl } = useBreakpoints()
@@ -85,7 +79,7 @@ const buttonAnimation: Options['variants'] = {
     visible: { opacity: 1, scale: 1 }
 }
 
-const reveal = (sectionId: 'win7simu' | 'brick1100' | 'brickpals' = 'win7simu') => {
+const reveal = (sectionId: App = 'win7simu') => {
     inBrowser && document.querySelector(`#${sectionId}`).scrollIntoView({ behavior: 'smooth' })
 }
 
@@ -146,22 +140,26 @@ defineExpose({ hero: container })
     display: none;
 }
 
-.section-right>div {
-    max-width: 600px;
-    height: 15rem;
+.apps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(1rem, 2vw, 2rem);
+    /* Square tiles, as large as the panel's width and the screen's height allow. */
+    width: min(100%, 74vh, 44rem);
 }
 
 .section-right button {
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.1);
-    color: var(--vp-c-bg);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.75em;
-    border-radius: 1rem;
-    font-size: 2.5rem;
+    gap: 1.25rem;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 1.5rem;
+    background: rgba(0, 0, 0, 0.1);
+    color: var(--vp-c-bg);
+    font-size: clamp(1.25rem, 1.8vw, 2rem);
     font-weight: 600;
     transition: 0.2s;
 }
@@ -195,7 +193,7 @@ defineExpose({ hero: container })
     }
 
     .hero-section {
-        flex: 1;
+        flex: 0 0 50%;
         height: 100%;
     }
 
@@ -210,24 +208,24 @@ defineExpose({ hero: container })
         max-width: 480px;
     }
 
-    /* The buttons share the screen height, so all three fit on shorter screens too. */
     .section-right {
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: center;
-        gap: min(4rem, 5vh);
-        padding-top: min(6rem, 8vh);
-        padding-bottom: min(6rem, 8vh);
+        /* Keeps the tiles clear of the round logo on the panel's edge. */
+        padding-inline: 6rem;
         background: var(--vp-c-text-1);
     }
 
-    .section-right>div {
-        height: min(15rem, 22vh);
+    .section-right .apps {
+        margin: 0;
     }
 
     .section-right button>img {
-        width: 1.5em;
+        width: 38%;
+        height: auto;
         filter: grayscale(1);
+        transition: filter 0.2s;
     }
 
     .section-right button:focus,
@@ -257,19 +255,9 @@ defineExpose({ hero: container })
     .section-left h1 {
         font-size: 4rem;
     }
-
-    .section-right button {
-        font-size: 3rem;
-    }
 }
 
-@media (min-width: 1920px) {
-    .section-right button {
-        font-size: 4rem;
-    }
-}
-
-@media (min-height: 800px) {
+@media (min-width: 1200px) and (min-height: 800px) {
     .section-left {
         justify-content: center;
         gap: 16rem;

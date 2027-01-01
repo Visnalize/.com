@@ -1,4 +1,4 @@
-import { BrickPals, Brick1100, Win7Simu } from "@/.vitepress/config/sitelinks";
+import { AeroHome, BrickPals, Brick1100, Win7Simu } from "@/.vitepress/config/sitelinks";
 import { useData, useRoute } from "vitepress";
 import { computed, ref } from "vue";
 import { APP_NAMES } from "../constants";
@@ -35,6 +35,13 @@ const picks: AppPick[] = [
     link: BrickPals.Overview.link,
     cta: "Try it free",
   },
+  {
+    app: "aerohome",
+    title: APP_NAMES.aerohome,
+    hook: "A classic glass desktop for your Android home screen, with a Start menu, a taskbar and windows.",
+    link: AeroHome.Overview.link,
+    cta: "Try it free",
+  },
 ];
 
 interface Options {
@@ -69,6 +76,7 @@ const APP_PATHS: [RegExp, App][] = [
   [/^\/win7simu/, "win7simu"],
   [/^\/brick1100/, "brick1100"],
   [/^\/brickpals/, "brickpals"],
+  [/^\/aerohome/, "aerohome"],
 ];
 
 const APP_TAGS: Record<string, App> = {

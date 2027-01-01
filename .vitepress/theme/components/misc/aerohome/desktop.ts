@@ -83,7 +83,7 @@ export const windows: { id: WindowId; title: string; icon: string; glow: string 
 
 export const getTaskButtonId = (id: WindowId) => `task-${id}`;
 
-const loadImage = (src: string) => {
+export const loadImage = (src: string) => {
   const image = new Image();
   image.src = src;
   return image.decode().catch(() => undefined);
