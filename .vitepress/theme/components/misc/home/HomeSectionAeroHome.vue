@@ -40,8 +40,8 @@ watch([isInView, motion], () => isInView.value && motion.value !== 'reduce' ? re
 
 <style scoped>
 .home-section {
-    margin-bottom: 10rem;
-    padding: 10rem 0;
+    margin-bottom: 5rem;
+    padding: 2rem 0;
     /* Keeps the section clear of the navbar when the hero button scrolls to it. */
     scroll-margin-top: calc(var(--vp-nav-height) + 2rem);
 }
@@ -59,6 +59,7 @@ watch([isInView, motion], () => isInView.value && motion.value !== 'reduce' ? re
 
 @media (min-width: 960px) {
     .home-section {
+        margin-bottom: 10rem;
         padding: 5rem 0;
     }
 

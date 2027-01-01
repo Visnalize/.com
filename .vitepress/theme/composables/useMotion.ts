@@ -7,7 +7,7 @@ import {
   useScroll,
   Variant,
 } from "motion-v";
-import { computed, ref, Ref } from "vue";
+import { ref, Ref, watch } from "vue";
 
 interface ScrollProgressOptions {
   /** Reference to the element that will be used to calculate the scroll progress. */
@@ -60,12 +60,19 @@ export const useScrollProgress = ({
   return { scrollProgress, scrollProgressRef };
 };
 
+/** Turns true when the section scrolls in, and stays true, so its entrance plays once. */
 export const useSectionInView = (element: Ref<HTMLElement>) => {
   const { scrollProgressRef } = useScrollProgress({
     element,
     startOffset: 0.5,
   });
-  return computed(() => scrollProgressRef.value > 0);
+  const isShown = ref(false);
+  const stop = watch(scrollProgressRef, (progress) => {
+    if (progress <= 0) return;
+    isShown.value = true;
+    stop();
+  });
+  return isShown;
 };
 
 export type Variants = Record<string, Variant>;

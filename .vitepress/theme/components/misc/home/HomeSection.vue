@@ -27,10 +27,16 @@ const inView = useSectionInView(container)
 .home-section {
     padding: 1.5rem;
     max-width: 960px;
-    margin: 0 auto 10rem;
+    margin: 0 auto 5rem;
     display: flex;
     flex-direction: column;
     gap: 3rem;
     overflow: hidden;
+}
+
+@media (min-width: 960px) {
+    .home-section {
+        margin-bottom: 10rem;
+    }
 }
 </style>

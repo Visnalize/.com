@@ -17,7 +17,7 @@ const variants = useHeadlineVariants()
 
 <style scoped>
 h2 {
-    font-size: 3rem;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
     font-weight: 600;
     line-height: 1.5;
     margin-bottom: 0.5rem;

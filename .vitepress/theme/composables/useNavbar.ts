@@ -2,7 +2,6 @@ import { animate } from "motion-v";
 import { onBeforeUnmount, Ref, watch } from "vue";
 
 const SELECTOR_NAV = ".VPNav";
-const SELECTOR_NAVBAR = ".VPNavBar";
 
 const isNavbarAvailable = () =>
   window?.document?.querySelector(SELECTOR_NAV) !== null;
@@ -28,14 +27,4 @@ export const useNavbarVisibility = (watcher: Ref<boolean>[]) => {
   onBeforeUnmount(() => {
     if (isNavbarAvailable()) setTimeout(showNavbar, 500); // delay showing navbar to reduce performance impact
   });
-};
-
-export const useNavbar = () => {
-  if (!isNavbarAvailable()) return;
-
-  const navbar = document.querySelector(SELECTOR_NAVBAR);
-  if (!navbar) return;
-
-  const { height } = window.getComputedStyle(navbar);
-  return { height: parseInt(height) };
 };

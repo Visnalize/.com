@@ -1,24 +1,24 @@
 <template>
     <div class="home-page">
-        <HomeCursor />
-        <HomeHero ref="hero" />
-        <HomeSectionWin7Simu />
-        <HomeSectionBrick1100 />
-        <HomeSectionBrickPals />
-        <HomeSectionAeroHome />
-        <HomeSectionTestimonials />
-        <HomeSectionNews />
-        <HomeSectionChannel />
-        <HomeSectionContact />
+        <MotionConfig reduced-motion="user">
+            <HomeHero ref="hero" />
+            <HomeSectionWin7Simu />
+            <HomeSectionBrick1100 />
+            <HomeSectionBrickPals />
+            <HomeSectionAeroHome />
+            <HomeSectionTestimonials />
+            <HomeSectionNews />
+            <HomeSectionChannel />
+            <HomeSectionContact />
+        </MotionConfig>
     </div>
 </template>
 
 <script setup lang="ts">
 import { useNavbarVisibility } from '@/.vitepress/theme/composables/useNavbar';
 import { dismissToast, toastSitenews } from '@composables/useToast';
-import { useInView } from 'motion-v';
+import { MotionConfig, useInView } from 'motion-v';
 import { onMounted, onUnmounted, ref, toRef, useTemplateRef } from 'vue';
-import HomeCursor from './HomeCursor.vue';
 import HomeHero from './HomeHero.vue';
 import HomeSectionAeroHome from './HomeSectionAeroHome.vue';
 import HomeSectionBrick1100 from './HomeSectionBrick1100.vue';

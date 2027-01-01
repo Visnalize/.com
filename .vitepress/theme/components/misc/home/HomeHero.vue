@@ -14,7 +14,7 @@
                     </Motion>
                 </Motion>
                 <Motion as="p" :initial="{ opacity: 0 }" :animate="{ opacity: 1 }"
-                    :transition="{ duration: 0.6, delay: 0.8 }">
+                    :transition="{ duration: 0.5, delay: 0.8 }">
                     {{ intro }}
                 </Motion>
             </div>
@@ -38,6 +38,7 @@
 import { useScrollProgress } from '@composables/useMotion';
 import { useBreakpoints } from '@composables/useVueUse';
 import { App } from '@utils/types';
+import { usePreferredReducedMotion } from '@vueuse/core';
 import { $Transition, Motion, Options, transform } from 'motion-v';
 import { inBrowser } from 'vitepress';
 import { computed, ref } from 'vue';
@@ -49,10 +50,10 @@ const apps: App[] = ['win7simu', 'brick1100', 'brickpals', 'aerohome']
 
 const container = ref<HTMLElement | null>(null)
 const { xl } = useBreakpoints()
+const motion = usePreferredReducedMotion()
 const { scrollProgressRef } = useScrollProgress({ element: container, endOffset: 1 })
 const heroStyle = computed(() => ({
     opacity: transform(scrollProgressRef.value, [0.5, 1], [1, 0]),
-    filter: `blur(${transform(scrollProgressRef.value, [0.5, 0.8], [0, 6])}px)`,
     display: transform(scrollProgressRef.value, [0.9, 1], ['', 'none'])
 }))
 
@@ -65,8 +66,8 @@ const titleTransition: $Transition = {
 }
 
 const buttonTransition: $Transition = {
-    staggerChildren: 0.1,
-    delayChildren: 1.2,
+    staggerChildren: 0.06,
+    delayChildren: 1,
 }
 
 const titleAnimation: Options['variants'] = {
@@ -80,7 +81,7 @@ const buttonAnimation: Options['variants'] = {
 }
 
 const reveal = (sectionId: App = 'win7simu') => {
-    inBrowser && document.querySelector(`#${sectionId}`).scrollIntoView({ behavior: 'smooth' })
+    inBrowser && document.querySelector(`#${sectionId}`).scrollIntoView({ behavior: motion.value === 'reduce' ? 'auto' : 'smooth' })
 }
 
 defineExpose({ hero: container })
@@ -93,11 +94,11 @@ defineExpose({ hero: container })
 }
 
 .hero-section {
-    padding: 4rem 2rem;
+    padding: 2rem 1.5rem;
 }
 
 .section-left {
-    min-height: 90vh;
+    padding-top: 4rem;
     text-align: center;
     display: flex;
     flex-direction: column;
@@ -106,10 +107,10 @@ defineExpose({ hero: container })
 }
 
 .section-left h1 {
-    font-size: 2rem;
+    font-size: clamp(2rem, 10vw, 3rem);
     font-weight: 600;
     line-height: 1.25;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
     color: var(--vp-c-text-1);
     display: flex;
     flex-direction: column;
@@ -137,15 +138,16 @@ defineExpose({ hero: container })
 }
 
 .section-right {
-    display: none;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 5rem;
 }
 
 .apps {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: clamp(1rem, 2vw, 2rem);
-    /* Square tiles, as large as the panel's width and the screen's height allow. */
-    width: min(100%, 74vh, 44rem);
+    gap: 0.75rem;
+    width: min(100%, 28rem);
 }
 
 .section-right button {
@@ -153,30 +155,27 @@ defineExpose({ hero: container })
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 1.25rem;
+    gap: 0.625rem;
     width: 100%;
-    aspect-ratio: 1;
-    border-radius: 1.5rem;
-    background: rgba(0, 0, 0, 0.1);
-    color: var(--vp-c-bg);
-    font-size: clamp(1.25rem, 1.8vw, 2rem);
+    padding: 1.25rem 0.5rem;
+    border-radius: 1.25rem;
+    background: var(--vp-c-bg-soft);
     font-weight: 600;
-    transition: 0.2s;
+    transition: transform 0.15s ease-out, background-color 0.2s, color 0.2s;
+}
+
+.section-right button>img {
+    width: 3.5rem;
+    height: auto;
+}
+
+.section-right button:active {
+    transform: scale(0.97);
 }
 
 @media (min-width: 640px) {
     .hero-section {
-        padding: 6rem 4rem;
-    }
-
-    .section-left h1 {
-        font-size: 3rem;
-    }
-}
-
-@media (min-width: 768px) {
-    .hero-section>div {
-        margin: 0 3rem;
+        padding: 3rem 4rem;
     }
 }
 
@@ -195,6 +194,7 @@ defineExpose({ hero: container })
     .hero-section {
         flex: 0 0 50%;
         height: 100%;
+        padding: 6rem 4rem;
     }
 
     .section-left {
@@ -209,36 +209,42 @@ defineExpose({ hero: container })
     }
 
     .section-right {
-        display: flex;
         align-items: center;
-        justify-content: center;
         /* Keeps the tiles clear of the round logo on the panel's edge. */
         padding-inline: 6rem;
         background: var(--vp-c-text-1);
     }
 
-    .section-right .apps {
-        margin: 0;
+    .apps {
+        gap: clamp(1rem, 2vw, 2rem);
+        /* Square tiles, as large as the panel's width and the screen's height allow. */
+        width: min(100%, 74vh, 44rem);
+    }
+
+    .section-right button {
+        gap: 1.25rem;
+        aspect-ratio: 1;
+        padding: 0;
+        border-radius: 1.5rem;
+        background: rgba(0, 0, 0, 0.1);
+        color: var(--vp-c-bg);
+        font-size: clamp(1.25rem, 1.8vw, 2rem);
     }
 
     .section-right button>img {
         width: 38%;
-        height: auto;
         filter: grayscale(1);
         transition: filter 0.2s;
     }
 
-    .section-right button:focus,
-    .section-right button:hover {
+    .section-right button:focus-visible {
         background: var(--vp-c-brand-2);
         color: var(--vp-c-white);
-        transform: translateY(-0.5rem);
         outline: none;
     }
 
-    .section-right button:focus>img,
-    .section-right button:hover>img {
-        filter: grayscale(0);
+    .section-right button:focus-visible>img {
+        filter: none;
     }
 
     .icon-relative {
@@ -247,6 +253,28 @@ defineExpose({ hero: container })
 
     .icon-absolute {
         display: flex;
+    }
+}
+
+@media (min-width: 1200px) and (hover: hover) {
+    .section-right button:hover {
+        background: var(--vp-c-brand-2);
+        color: var(--vp-c-white);
+    }
+
+    .section-right button:hover:not(:active) {
+        transform: translateY(-0.5rem);
+    }
+
+    .section-right button:hover>img {
+        filter: none;
+    }
+}
+
+/* Without a mouse there is no hover to bring the colours back. */
+@media (hover: none) {
+    .section-right button>img {
+        filter: none;
     }
 }
 

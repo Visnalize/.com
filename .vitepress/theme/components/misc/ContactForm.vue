@@ -64,7 +64,7 @@ textarea {
     box-sizing: border-box;
     border-radius: 0.5rem;
     border: 1px solid var(--vp-c-divider);
-    transition: 0.2s;
+    transition: border-color 0.2s;
 }
 
 input:focus,

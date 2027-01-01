@@ -1,6 +1,6 @@
 <template>
     <HomeSection id="channel">
-        <template #title>And videos</template>
+        <template #title>On YouTube</template>
         <template #caption>Check out our YouTube channel for some video tutorials, tips and more</template>
 
         <div ref="container" class="channel">
@@ -67,11 +67,11 @@ const headerVariants = (index: number): Variants => ({
 })
 const tabVariants = (index: number): Variants => ({
     initial: { opacity: 0, x: -10 },
-    animate: { opacity: 1, x: 0, transition: { delay: index * 0.05 + 0.5 } }
+    animate: { opacity: 1, x: 0, transition: { delay: index * 0.05 + 0.1 } }
 })
 const videoVariants = (index: number): Variants => ({
     initial: { opacity: 0, y: 10 },
-    animate: { opacity: 1, y: 0, transition: { delay: index * 0.05 + 0.8 } }
+    animate: { opacity: 1, y: 0, transition: { delay: index * 0.05 + 0.2 } }
 })
 </script>
 
@@ -144,8 +144,10 @@ const videoVariants = (index: number): Variants => ({
     font-weight: 600;
 }
 
-.tabs a:hover {
-    border-color: var(--vp-c-text-2);
+@media (hover: hover) {
+    .tabs a:hover {
+        border-color: var(--vp-c-text-2);
+    }
 }
 
 .tabs a:nth-of-type(1) {

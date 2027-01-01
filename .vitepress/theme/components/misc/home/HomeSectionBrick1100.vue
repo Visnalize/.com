@@ -2,7 +2,7 @@
     <section id="brick1100" ref="container" class="home-section">
         <div class="demo-wrapper">
             <Motion class="brick-demo" :initial="{ opacity: 0, x: -50, scale: 1.1 }"
-                :style="{ opacity, x, scale, visibility }">
+                :style="motion === 'reduce' ? { opacity, visibility } : { opacity, x, scale, visibility }">
                 <HomeDemoVideo>
                     <source src="./assets/brick1100-demo.mp4" type="video/mp4" />
                 </HomeDemoVideo>
@@ -18,12 +18,14 @@
 
 <script setup lang="ts">
 import { useScrollProgress } from '@composables/useMotion';
+import { usePreferredReducedMotion } from '@vueuse/core';
 import { Motion, useSpring, useTransform } from 'motion-v';
 import { ref } from 'vue';
 import HomeDemoVideo from './HomeDemoVideo.vue';
 import HomeIntroSection from './HomeIntroSection.vue';
 
 const container = ref<HTMLElement | null>(null)
+const motion = usePreferredReducedMotion()
 const { scrollProgress } = useScrollProgress({ element: container, endOffset: 1 })
 
 const x = useTransform(useSpring(scrollProgress, { bounce: 0 }), [0, 0.6], [-50, 0])
@@ -34,7 +36,7 @@ const visibility = useTransform(scrollProgress, [0, 0.1], ['hidden', 'visible'])
 
 <style scoped>
 .home-section {
-    margin-bottom: 10rem;
+    margin-bottom: 5rem;
 }
 
 .demo-wrapper {
@@ -74,6 +76,10 @@ video {
 }
 
 @media (min-width: 960px) {
+    .home-section {
+        margin-bottom: 10rem;
+    }
+
     .demo-wrapper {
         flex-direction: row;
     }

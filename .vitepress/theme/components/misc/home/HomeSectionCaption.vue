@@ -19,7 +19,7 @@ const variants = useHeadlineVariants({ delay: 0.1 })
 p {
     margin: auto;
     text-align: center;
-    font-size: 1.25rem;
+    font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
     font-weight: 500;
     line-height: 1.5;
     color: var(--vp-c-text-2);
