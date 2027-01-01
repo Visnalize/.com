@@ -1,32 +1,41 @@
 <template>
-    <IndexSection id="start" class="start-section">
-        <PhoneFrame class="phone" :src="phoneSearch" alt="The Start menu with &quot;ph&quot; typed in the search box, which finds Phone and Photos" />
-        <AeroWindow id="start" class="window">
-            <WindowText>
-                <template #title>Type two letters, open any app</template>
-                <p>
-                    The apps you use most wait at the top of the Start menu, and search finds the rest.
-                    Pin your favorites to the taskbar, and open a jump list to go straight to an app's shortcuts.
-                </p>
-                <p>
-                    It is made for touch: swipe up for Start, swipe down for notifications, double tap to lock.
-                    You choose what each swipe does.
-                </p>
-                <button type="button" class="try" data-opens-start @click="isStartOpen = true">
-                    Try the Start menu on this page
-                </button>
-            </WindowText>
-        </AeroWindow>
+    <IndexSection id="start">
+        <PinnedTrack on="wide">
+            <div class="start-section">
+                <DeviceReveal class="phone">
+                    <PinnedTrack on="narrow">
+                        <SceneStartMenu />
+                    </PinnedTrack>
+                </DeviceReveal>
+                <AeroWindow id="start" class="window">
+                    <WindowText>
+                        <template #title>Type two letters, open any app</template>
+                        <p>
+                            The apps you use most wait at the top of the Start menu, and search finds the rest.
+                            Pin your favorites to the taskbar, and open a jump list to go straight to an app's shortcuts.
+                        </p>
+                        <p>
+                            It is made for touch: swipe up for Start, swipe down for notifications, double tap to lock.
+                            You choose what each swipe does.
+                        </p>
+                        <button type="button" class="try" data-opens-start @click="isStartOpen = true">
+                            Try the Start menu on this page
+                        </button>
+                    </WindowText>
+                </AeroWindow>
+            </div>
+        </PinnedTrack>
     </IndexSection>
 </template>
 
 <script setup lang="ts">
 import AeroWindow from '../AeroWindow.vue';
-import phoneSearch from '../assets/phone-search.webp';
 import { useDesktop } from '../desktop';
-import PhoneFrame from '../PhoneFrame.vue';
+import DeviceReveal from '../DeviceReveal.vue';
+import PinnedTrack from '../PinnedTrack.vue';
 import WindowText from '../WindowText.vue';
 import IndexSection from './IndexSection.vue';
+import SceneStartMenu from './SceneStartMenu.vue';
 
 const { isStartOpen } = useDesktop()
 </script>

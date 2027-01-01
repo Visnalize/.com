@@ -1,36 +1,47 @@
 <template>
-    <IndexSection id="programs" class="programs-section">
-        <AeroWindow id="programs" class="window">
-            <WindowText>
-                <template #title>The programs came along too</template>
-                <p>Rebuilt for touch screens. Each one downloads the first time you open it, so the launcher stays small.</p>
-                <ul>
-                    <li v-for="program in programs" :key="program.name">
-                        <img :src="program.icon" alt="" width="44" height="44" loading="lazy" />
-                        <div>
-                            <h3>{{ program.name }}</h3>
-                            <p>{{ program.text }}</p>
-                        </div>
-                    </li>
-                </ul>
-                <p class="small">These programs are part of Aero Home Ultimate.</p>
-            </WindowText>
-        </AeroWindow>
-        <div class="phones">
-            <PhoneFrame :src="phonePaint" alt="A drawing of a house in Paint" />
-            <PhoneFrame :src="phoneCalc" alt="Calculator open over Notepad" />
-        </div>
+    <IndexSection id="programs">
+        <PinnedTrack on="wide">
+            <div class="programs-section">
+                <AeroWindow id="programs" class="window">
+                    <WindowText>
+                        <template #title>The programs came along too</template>
+                        <p>Rebuilt for touch screens. Each one downloads the first time you open it, so the launcher stays small.</p>
+                        <ul>
+                            <li v-for="program in programs" :key="program.name">
+                                <img :src="program.icon" alt="" width="44" height="44" loading="lazy" />
+                                <div>
+                                    <h3>{{ program.name }}</h3>
+                                    <p>{{ program.text }}</p>
+                                </div>
+                            </li>
+                        </ul>
+                        <p class="small">These programs are part of Aero Home Ultimate.</p>
+                    </WindowText>
+                </AeroWindow>
+                <PinnedTrack on="narrow">
+                    <div class="phones">
+                        <DeviceReveal>
+                            <ScenePaint />
+                        </DeviceReveal>
+                        <DeviceReveal>
+                            <SceneCalculator />
+                        </DeviceReveal>
+                    </div>
+                </PinnedTrack>
+            </div>
+        </PinnedTrack>
     </IndexSection>
 </template>
 
 <script setup lang="ts">
 import AeroWindow from '../AeroWindow.vue';
-import phoneCalc from '../assets/phone-calc.webp';
-import phonePaint from '../assets/phone-paint.webp';
-import PhoneFrame from '../PhoneFrame.vue';
+import DeviceReveal from '../DeviceReveal.vue';
+import PinnedTrack from '../PinnedTrack.vue';
 import { programs } from '../programs';
 import WindowText from '../WindowText.vue';
 import IndexSection from './IndexSection.vue';
+import SceneCalculator from './SceneCalculator.vue';
+import ScenePaint from './ScenePaint.vue';
 </script>
 
 <style scoped>
@@ -82,6 +93,7 @@ li p {
 }
 
 .phones > :last-child {
+    --reveal-delay: 0.12s;
     margin: 4rem 0 0 -1.5rem;
 }
 

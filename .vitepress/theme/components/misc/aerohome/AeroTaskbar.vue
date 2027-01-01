@@ -1,6 +1,8 @@
 <template>
     <div ref="root" class="taskbar-area">
-        <AeroStartMenu v-if="isStartOpen" @close="closeStart" />
+        <Transition name="menu" :duration="{ enter: 120, leave: 100 }">
+            <AeroStartMenu v-if="isStartOpen" @close="closeStart" />
+        </Transition>
         <nav class="taskbar" aria-label="Page sections">
             <button ref="orb" type="button" :class="['orb', { 'is-open': isStartOpen }]" aria-label="Start"
                 :aria-expanded="isStartOpen" @click="isStartOpen = !isStartOpen" />
@@ -72,6 +74,20 @@ onMounted(() => {
     bottom: 0;
     z-index: 10;
     font-size: 0.9375rem;
+}
+
+/* The parts fade, not the menu itself: a see-through parent would turn off the glass blur. */
+.menu-enter-active :deep(> *) {
+    transition: opacity 0.12s;
+}
+
+.menu-leave-active :deep(> *) {
+    transition: opacity 0.1s;
+}
+
+.menu-enter-from :deep(> *),
+.menu-leave-to :deep(> *) {
+    opacity: 0;
 }
 
 /* Sizes, layers and art follow the app's taskbar. */

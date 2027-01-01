@@ -2,6 +2,7 @@
     <div class="phone-frame">
         <div class="screen">
             <CrossfadeImage :src="src" :alt="alt" :loading="eager ? 'eager' : 'lazy'" />
+            <slot />
         </div>
     </div>
 </template>

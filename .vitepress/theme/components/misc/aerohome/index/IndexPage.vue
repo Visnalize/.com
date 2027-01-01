@@ -1,5 +1,5 @@
 <template>
-    <div :class="['desktop', `theme-${theme.id}`, { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
+    <div ref="desktop" :class="['desktop', `theme-${theme.id}`, { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
         <div class="backdrop" aria-hidden="true">
             <div class="wallpaper">
                 <CrossfadeImage :class="['picture', { 'is-whole': theme.isWholePicture }]" :src="theme.wallpaper" alt="" />
@@ -7,7 +7,9 @@
         </div>
 
         <div class="content">
-            <IndexSectionHero />
+            <div ref="hero">
+                <IndexSectionHero />
+            </div>
             <IndexSectionStart />
             <IndexSectionExplorer />
             <IndexSectionPrograms />
@@ -21,9 +23,11 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import AeroTaskbar from '../AeroTaskbar.vue';
 import CrossfadeImage from '../CrossfadeImage.vue';
 import { provideDesktop } from '../desktop';
+import { useNavbarOnScroll } from '../useNavbarOnScroll';
 import IndexSectionCta from './IndexSectionCta.vue';
 import IndexSectionExplorer from './IndexSectionExplorer.vue';
 import IndexSectionHero from './IndexSectionHero.vue';
@@ -33,6 +37,10 @@ import IndexSectionStart from './IndexSectionStart.vue';
 import IndexSectionUltimate from './IndexSectionUltimate.vue';
 
 const { theme, glass, isReady } = provideDesktop()
+
+const desktop = ref<HTMLElement | null>(null)
+const hero = ref<HTMLElement | null>(null)
+useNavbarOnScroll(hero, desktop)
 </script>
 
 <style>
@@ -62,6 +70,14 @@ const { theme, glass, isReady } = provideDesktop()
     font-family: "Patrick Hand";
     font-weight: 400;
     font-display: swap;
+}
+
+/* Lets the navbar come back on scroll up on small screens too, where it normally stays at the top of the page. */
+@media (max-width: 959px) {
+    .Layout:has(.taskbar-area) .VPNav {
+        position: sticky;
+        top: 0;
+    }
 }
 
 /* The app's highlight for rows and tiles: light when pointed at, stronger when chosen. */

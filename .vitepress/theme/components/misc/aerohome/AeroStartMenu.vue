@@ -156,7 +156,6 @@ onMounted(() => matchMedia('(hover: hover)').matches && input.value?.focus({ pre
     width: min(420px, 100vw);
     height: min(546px, 100vh - var(--vp-nav-height) - 52px - 36px);
     padding: 7px;
-    animation: menu-open 0.15s ease-out;
 }
 
 .glass {
@@ -171,13 +170,6 @@ onMounted(() => matchMedia('(hover: hover)').matches && input.value?.focus({ pre
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.33), 0 6px 20px rgba(0, 0, 0, 0.45);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-}
-
-@keyframes menu-open {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
 }
 
 .programs,
@@ -464,12 +456,6 @@ hr {
     .start-menu {
         width: 100vw;
         height: min(130vw, 100vh - var(--vp-nav-height) - 52px - 36px);
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .start-menu {
-        animation: none;
     }
 }
 </style>

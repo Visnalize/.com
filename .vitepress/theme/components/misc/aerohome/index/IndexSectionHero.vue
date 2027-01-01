@@ -10,14 +10,16 @@
                 <AccessLinks app="aerohome" />
             </Motion>
         </div>
-        <div class="showcase">
+        <DeviceReveal class="showcase">
             <PhoneFrame :src="getHeroPhone(theme)" :alt="`Aero Home on a phone, with the ${theme.name} theme`" eager />
             <div class="screen-area">
-                <Motion class="note" drag :drag-constraints="hero" :drag-momentum="false" :drag-elastic="0">
+                <Motion class="note" drag :drag-constraints="hero" :drag-momentum="false" :drag-elastic="0"
+                    :initial="{ opacity: 0, scale: 0.9 }" :animate="{ opacity: 1, scale: 1 }"
+                    :transition="{ delay: 0.9, duration: 0.3, ease: [0.23, 1, 0.32, 1] }">
                     Drag me around,<br>then press Start
                 </Motion>
             </div>
-        </div>
+        </DeviceReveal>
     </section>
 </template>
 
@@ -27,6 +29,7 @@ import { useHeadlineVariants } from '@composables/useMotion';
 import { Motion } from 'motion-v';
 import { ref } from 'vue';
 import { getHeroPhone, useDesktop } from '../desktop';
+import DeviceReveal from '../DeviceReveal.vue';
 import PhoneFrame from '../PhoneFrame.vue';
 
 const { theme } = useDesktop()
@@ -69,6 +72,7 @@ p {
 }
 
 .showcase {
+    --reveal-delay: 0.3s;
     position: relative;
     width: min(270px, 72vw);
     margin: 0 auto;
