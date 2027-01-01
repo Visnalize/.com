@@ -32,11 +32,11 @@ const emit = defineEmits<{
     width: var(--size);
     height: var(--size);
     border-radius: 50%;
-    transition: 0.3s;
+    transition: transform 0.2s ease-out, box-shadow 0.3s, background-color 0.3s;
 }
 
 .hero-icon:not(:hover) {
-    animation: pulse 4s ease 2s infinite;
+    animation: pulse 4s ease 2s 3;
 }
 
 @keyframes pulse {
@@ -55,14 +55,14 @@ const emit = defineEmits<{
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: 0.2s;
+    transition: opacity 0.2s;
     font-family: "fsp-demo";
     font-size: calc(var(--size) / 5);
 }
 
 .hero-icon>.logo {
     position: absolute;
-    transition: 0.2s;
+    transition: opacity 0.2s, filter 0.2s;
 }
 
 .hero-icon>.logo>svg {
@@ -82,30 +82,60 @@ const emit = defineEmits<{
     border: 2px solid var(--vp-c-brand-2);
 }
 
-.hero-icon:focus,
-.hero-icon:hover {
+.hero-icon:focus-visible {
     outline: none;
     transform: scale(1.1);
     box-shadow: 0 calc(var(--size) / 20) calc(var(--size) / 10) rgba(0, 0, 0, 0.3);
     background: var(--vp-button-brand-bg);
 }
 
-.hero-icon:focus>.text,
-.hero-icon:hover>.text {
+.hero-icon:focus-visible>.text {
     opacity: 1;
 }
 
-.hero-icon:focus>.logo,
-.hero-icon:hover>.logo {
+.hero-icon:focus-visible>.logo {
     opacity: 0.3;
     filter: blur(4px);
 }
 
-.hero-icon:focus::after,
-.hero-icon:hover::after {
+.hero-icon:focus-visible::after {
     transform: scale(1.4);
     opacity: 0;
-    transition: 0.6s;
+    transition: transform 0.6s, opacity 0.6s;
+}
+
+@media (hover: hover) {
+    .hero-icon:hover {
+        outline: none;
+        transform: scale(1.1);
+        box-shadow: 0 calc(var(--size) / 20) calc(var(--size) / 10) rgba(0, 0, 0, 0.3);
+        background: var(--vp-button-brand-bg);
+    }
+
+    .hero-icon:hover>.text {
+        opacity: 1;
+    }
+
+    .hero-icon:hover>.logo {
+        opacity: 0.3;
+        filter: blur(4px);
+    }
+
+    .hero-icon:hover::after {
+        transform: scale(1.4);
+        opacity: 0;
+        transition: transform 0.6s, opacity 0.6s;
+    }
+}
+
+.hero-icon:active {
+    transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-icon:not(:hover) {
+        animation: none;
+    }
 }
 
 @media (min-width: 1200px) {

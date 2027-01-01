@@ -1,31 +1,21 @@
 <template>
-    <video ref="videoRef" :autoplay="!xl" loop muted playsinline @pointerenter="togglePlay" @pointerleave="togglePlay">
+    <video ref="video" loop muted playsinline :controls="motion === 'reduce'">
         <slot />
     </video>
 </template>
 
 <script setup lang="ts">
-import { useBreakpoints } from '@composables/useVueUse';
+import { usePreferredReducedMotion } from '@vueuse/core';
 import { useInView } from 'motion-v';
-import { ref, watchEffect } from 'vue';
+import { ref, watch } from 'vue';
 
-const videoRef = ref<HTMLVideoElement | null>(null)
-const { xl } = useBreakpoints()
-const inview = useInView(videoRef, { amount: 0.8 })
+const video = ref<HTMLVideoElement | null>(null)
+const motion = usePreferredReducedMotion()
+const isInView = useInView(video, { amount: 0.4 })
 
-const togglePlay = () => {
-    if (videoRef.value && xl.value) {
-        videoRef.value.paused ? videoRef.value.play() : videoRef.value.pause()
-    }
-}
-
-watchEffect(() => {
-    if (!xl.value && inview.value) {
-        videoRef.value?.play()
-    } else {
-        videoRef.value?.pause()
-    }
+watch([isInView, motion], () => {
+    // A browser may refuse to play, for example in battery saver mode.
+    if (isInView.value && motion.value !== 'reduce') video.value?.play().catch(() => undefined)
+    else video.value?.pause()
 })
 </script>
-
-<style scoped></style>

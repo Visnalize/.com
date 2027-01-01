@@ -20,11 +20,7 @@ defineProps<{
     gap: 0.25rem;
     border-bottom: 1px solid;
     font-weight: 500;
-    transition: 0.2s;
-}
-
-.link:hover {
-    color: var(--vp-c-brand-2);
+    transition: color 0.2s;
 }
 
 .link iconify-icon {
@@ -32,7 +28,13 @@ defineProps<{
     transition: transform 0.2s;
 }
 
-.link:hover iconify-icon {
-    transform: translate(0.125rem, -0.125rem);
+@media (hover: hover) {
+    .link:hover {
+        color: var(--vp-c-brand-2);
+    }
+
+    .link:hover iconify-icon {
+        transform: translate(0.125rem, -0.125rem);
+    }
 }
 </style>

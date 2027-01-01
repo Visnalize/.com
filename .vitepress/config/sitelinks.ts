@@ -1,4 +1,4 @@
-interface Link {
+export interface Link {
   text: string;
   link: string;
 }
@@ -124,6 +124,25 @@ export const BrickPals = {
   },
 } satisfies Record<string, Link>;
 
+export const AeroHome = {
+  Overview: {
+    text: "Overview",
+    link: "/aerohome",
+  },
+  Ultimate: {
+    text: "Ultimate",
+    link: "/aerohome#ultimate",
+  },
+  Terms: {
+    text: "Terms of Use",
+    link: "/aerohome/terms",
+  },
+  Privacy: {
+    text: "Privacy Policy",
+    link: "/aerohome/privacy",
+  },
+} satisfies Record<string, Link>;
+
 export const Resources = {
   Index: {
     text: "Resources",
@@ -142,6 +161,10 @@ export const Resources = {
 export const Blog: Link = {
   text: "Blog",
   link: "/blog",
+};
+export const Notes: Link = {
+  text: "Notes",
+  link: "/notes",
 };
 export const About: Link = {
   text: "About",

@@ -3,7 +3,7 @@
         <div ref="container" class="demo-wrapper">
             <div class="win7-demo" :style="{ 'top': `calc(50vh - ${offsetTop}px)` }">
                 <div ref="content" class="demo-content">
-                    <Motion class="video" :style="xl ? { scale, borderRadius } : visible">
+                    <Motion class="video" :style="xl && motion !== 'reduce' ? { scale, borderRadius } : visible">
                         <HomeDemoVideo>
                             <source src="./assets/win7simu-demo.mp4" type="video/mp4" />
                         </HomeDemoVideo>
@@ -22,7 +22,7 @@
 <script setup lang="ts">
 import { useScrollProgress } from '@composables/useMotion';
 import { useBreakpoints } from '@composables/useVueUse';
-import { useElementSize } from '@vueuse/core';
+import { useElementSize, usePreferredReducedMotion } from '@vueuse/core';
 import { Motion, useSpring, useTransform } from 'motion-v';
 import { computed, ref } from 'vue';
 import HomeDemoVideo from './HomeDemoVideo.vue';
@@ -32,6 +32,7 @@ const container = ref<HTMLElement | null>(null)
 const content = ref<HTMLElement | null>(null)
 
 const { xl } = useBreakpoints()
+const motion = usePreferredReducedMotion()
 const { width } = useElementSize(content)
 const { scrollProgress } = useScrollProgress({ element: container, endOffset: 1 })
 
@@ -43,7 +44,7 @@ const offsetTop = computed(() => (width.value * 9 / 16) / 2)
 
 <style scoped>
 .home-section {
-    margin-bottom: 10rem;
+    margin-bottom: 5rem;
 }
 
 .win7-demo {
@@ -71,6 +72,12 @@ const offsetTop = computed(() => (width.value * 9 / 16) / 2)
     /* fix alignment between video and frame */
     top: 3px;
     z-index: -1;
+}
+
+@media (min-width: 960px) {
+    .home-section {
+        margin-bottom: 10rem;
+    }
 }
 
 @media (min-width: 1200px) {

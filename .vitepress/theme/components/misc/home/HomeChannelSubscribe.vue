@@ -24,10 +24,16 @@ defineProps<{
     text-align: center;
     border-radius: 2rem;
     font-weight: 600;
-    transition: 0.2s;
+    transition: opacity 0.2s, transform 0.15s ease-out;
 }
 
-.subscribe:hover {
-    opacity: 0.8;
+@media (hover: hover) {
+    .subscribe:hover {
+        opacity: 0.8;
+    }
+}
+
+.subscribe:active {
+    transform: scale(0.97);
 }
 </style>

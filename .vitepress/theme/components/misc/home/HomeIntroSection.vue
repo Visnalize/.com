@@ -53,9 +53,9 @@ const variants = (index: number): Variants => ({
 }
 
 .intro-section h2 {
-    font-size: 2em;
+    font-size: clamp(2rem, 3.4vw, 2.75rem);
     font-weight: 600;
-    line-height: 1.5;
+    line-height: 1.3;
     margin-bottom: 0.5rem;
 }
 

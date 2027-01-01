@@ -2,7 +2,7 @@
     <HomeSection id="news">
         <template #header>
             <div ref="titleContainer" class="title">
-                <HomeSectionTitle :animate="titleInView">Some news</HomeSectionTitle>
+                <HomeSectionTitle :animate="titleInView">Latest posts</HomeSectionTitle>
                 <HomeSectionCaption :animate="titleInView">Updates, thoughts, insights and sharing on various topics
                     from the maker</HomeSectionCaption>
                 <Motion :variants="linkVariants" :animate="titleInView ? 'animate' : 'initial'">
@@ -83,24 +83,30 @@ const linkVariants = useHeadlineVariants({ delay: 0.2 });
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    transition: 0.2s;
+    transition: border-color 0.2s, transform 0.15s ease-out;
     position: relative;
     overflow: hidden;
 }
 
-.item:hover {
-    border-color: var(--vp-c-brand-2);
+@media (hover: hover) {
+    .item:hover {
+        border-color: var(--vp-c-brand-2);
+    }
+
+    .item:hover iconify-icon {
+        color: var(--vp-c-brand-2);
+        transform: translate(0.25rem, -0.25rem);
+    }
 }
 
-.item:hover iconify-icon {
-    color: var(--vp-c-brand-2);
-    transform: translate(0.25rem, -0.25rem);
+.item:active {
+    transform: scale(0.985);
 }
 
 .item iconify-icon {
     font-size: 1.5rem;
     color: var(--vp-c-default-1);
-    transition: 0.2s;
+    transition: color 0.2s, transform 0.2s;
     display: none;
 }
 
