@@ -1,10 +1,14 @@
 <template>
-    <section v-show="!isClosed" :id="id" ref="root" :class="['aero-window', { 'is-open': isShown }]"
-        :aria-label="title">
+    <section v-show="!closed.has(id)" ref="root"
+        :class="['aero-window', { 'is-open': isShown, 'is-minimized': minimized.has(id) }]" :aria-label="title">
         <header class="title-bar">
-            <img v-if="icon" :src="icon" alt="" width="18" height="18" />
+            <img :src="icon" alt="" width="18" height="18" />
             <span class="title">{{ title }}</span>
-            <button v-if="id" type="button" class="close" :aria-label="`Close ${title}`" @click="close" />
+            <div class="buttons">
+                <button type="button" class="minimize" :aria-label="`Minimize ${title}`" @click="leave(minimized)" />
+                <button type="button" class="maximize" :aria-label="`Maximize ${title}`" disabled />
+                <button type="button" class="close" :aria-label="`Close ${title}`" @click="leave(closed)" />
+            </div>
         </header>
         <div class="client">
             <slot />
@@ -14,23 +18,22 @@
 
 <script setup lang="ts">
 import { useInView } from 'motion-v';
-import { computed, ref } from 'vue';
-import { useDesktop, WindowId, windows } from './desktop';
+import { ref } from 'vue';
+import { getTaskButtonId, useDesktop, WindowId, windows } from './desktop';
 
-const props = defineProps<{
-    /** Set for a window that has a taskbar button, which brings it back after Close. */
-    id?: WindowId
-    title: string
-}>()
+const props = defineProps<{ id: WindowId }>()
 
-const { closed } = useDesktop()
-const icon = windows.find((w) => w.id === props.id)?.icon
-const isClosed = computed(() => !!props.id && closed.has(props.id))
+const { closed, minimized } = useDesktop()
+const { title, icon } = windows.find((w) => w.id === props.id)!
 
 const root = ref<HTMLElement | null>(null)
 const isShown = useInView(root, { margin: '0px 0px -35% 0px', once: true })
 
-const close = () => props.id && closed.add(props.id)
+/** Moves the focus to the taskbar button, which brings the window back. */
+const leave = (state: Set<WindowId>) => {
+    state.add(props.id)
+    document.getElementById(getTaskButtonId(props.id))?.focus({ preventScroll: true })
+}
 </script>
 
 <style scoped>
@@ -45,75 +48,121 @@ const close = () => props.id && closed.add(props.id)
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.55), 0 12px 40px rgba(0, 10, 28, 0.5);
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
     backdrop-filter: blur(12px) saturate(1.3);
-    scroll-margin-top: calc(var(--vp-nav-height) + 1.5rem);
     opacity: 0;
-    transition: background-color 0.4s;
+    transition: background-color 0.4s, opacity 0.25s, transform 0.25s, visibility 0.25s;
 }
 
 .is-open {
     opacity: 1;
-    transform-origin: 50% 0;
-    animation: window-open 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
+    animation: window-open 0.4s ease-out;
 }
 
-/* Windows rise from the taskbar, like a restored window in the app. */
+/* Keeps its place on the page, so nothing jumps when it goes or comes back. */
+.is-minimized {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(160px) scale(0.7);
+}
+
 @keyframes window-open {
     from {
         opacity: 0;
-        transform: perspective(1200px) translateY(140px) rotateX(-18deg) scale(0.6);
+        transform: translateY(32px) scale(0.95);
     }
 }
 
 .title-bar {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.5rem;
     height: 34px;
     padding-left: 0.25rem;
 }
 
+/* The glow is one soft patch of light behind the text. */
 .title {
-    flex: 1;
-    overflow: hidden;
+    position: relative;
+    z-index: 0;
     color: #000;
     font-size: 0.875rem;
-    text-overflow: ellipsis;
-    text-shadow: 0 0 6px #fff, 0 0 10px #fff, 0 0 14px #fff, 0 0 18px #fff;
+    line-height: 1.2;
     white-space: nowrap;
 }
 
-/* The art holds four states from top to bottom: normal, hot, pressed, inactive. */
-.close {
-    position: relative;
+.title::before {
+    content: "";
+    position: absolute;
+    inset: -1px -6px;
+    z-index: -1;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.75);
+    filter: blur(6px);
+}
+
+.buttons {
+    display: flex;
     align-self: flex-start;
-    width: 49px;
+    margin-left: auto;
+}
+
+/* The art holds four states from top to bottom: normal, hot, pressed, disabled. */
+.buttons button {
+    --state: 0;
+    position: relative;
+    width: 29px;
     height: 20px;
-    background: url("./assets/caption-close-alone.webp") 0 0 / 49px 80px no-repeat;
+    background: var(--art) 0 calc(var(--state) * -20px) / 100% 80px no-repeat;
 }
 
-.close:hover {
-    background-position-y: -20px;
+.buttons button:hover {
+    --state: 1;
 }
 
-.close:active {
-    background-position-y: -40px;
+.buttons button:active {
+    --state: 2;
 }
 
-.close::before {
+.buttons button:disabled {
+    --state: 3;
+    cursor: default;
+}
+
+.buttons button::before {
     content: "";
     position: absolute;
     top: 4px;
-    left: 18px;
+    left: calc(50% - 6.25px);
     width: 12.5px;
     height: 11px;
-    background: url("./assets/glyph-close.webp") 0 0 / 12.5px 44px no-repeat;
+    background: var(--glyph) 0 calc(var(--state) * -11px) / 12.5px 44px no-repeat;
 }
 
-/* Larger touch area than the small classic button. */
+.buttons .minimize {
+    --art: url("./assets/caption-min.webp");
+    --glyph: url("./assets/glyph-min.webp");
+}
+
+.buttons .maximize {
+    --art: url("./assets/caption-max.webp");
+    --glyph: url("./assets/glyph-max.webp");
+}
+
+.buttons .close {
+    --art: url("./assets/caption-close.webp");
+    --glyph: url("./assets/glyph-close.webp");
+    width: 49px;
+}
+
+/* Larger touch areas than the small classic buttons. */
+.minimize::after,
 .close::after {
     content: "";
     position: absolute;
-    inset: -6px -6px -14px -12px;
+    inset: -6px 0 -14px -12px;
+}
+
+.close::after {
+    inset: -6px -6px -14px 0;
 }
 
 .client {
@@ -125,6 +174,10 @@ const close = () => props.id && closed.add(props.id)
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .aero-window {
+        transition: none;
+    }
+
     .is-open {
         animation: none;
     }

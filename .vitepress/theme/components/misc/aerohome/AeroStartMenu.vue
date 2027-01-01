@@ -38,10 +38,12 @@ const emit = defineEmits<{ close: [] }>()
 const openWindow = useOpenWindow()
 
 const KEYWORDS: Record<WindowId, string> = {
+    start: 'search apps gestures taskbar',
     explorer: 'files folders photos recycle bin sd card',
     programs: 'apps accessories',
     personalize: 'themes wallpaper glass colors',
     ultimate: 'price cost pro upgrade',
+    welcome: 'download install get google play',
 }
 
 const items = [

@@ -11,11 +11,12 @@
             </Motion>
         </div>
         <div class="showcase">
-            <PhoneFrame :src="theme.phone" :alt="`Aero Home on a phone, with the ${theme.name} theme`" eager />
-            <Motion class="note" drag :drag-constraints="hero" :drag-momentum="false" :drag-elastic="0">
-                This page is a desktop too.<br>
-                Drag this note, then press Start.
-            </Motion>
+            <PhoneFrame :src="getHeroPhone(theme)" :alt="`Aero Home on a phone, with the ${theme.name} theme`" eager />
+            <div class="screen-area">
+                <Motion class="note" drag :drag-constraints="hero" :drag-momentum="false" :drag-elastic="0">
+                    Drag me around,<br>then press Start
+                </Motion>
+            </div>
         </div>
     </section>
 </template>
@@ -25,7 +26,7 @@ import AccessLinks from '@components/global/AccessLinks.vue';
 import { useHeadlineVariants } from '@composables/useMotion';
 import { Motion } from 'motion-v';
 import { ref } from 'vue';
-import { useDesktop } from '../desktop';
+import { getHeroPhone, useDesktop } from '../desktop';
 import PhoneFrame from '../PhoneFrame.vue';
 
 const { theme } = useDesktop()
@@ -73,34 +74,33 @@ p {
     margin: 0 auto;
 }
 
+/* Covers the phone's screen, inside its 8px frame. */
+.screen-area {
+    position: absolute;
+    inset: 8px;
+}
+
+/* Sits exactly where the app's own screenshots have their sticky note. */
 .note {
     position: absolute;
-    right: -3.5rem;
-    bottom: 22%;
-    width: 200px;
-    min-height: 150px;
-    padding: 2rem 0.9rem 1rem;
-    background: linear-gradient(#f8f7b6 1.4rem, #fdfdc8 1.4rem, #f6f3a0);
-    box-shadow: 2px 4px 12px rgba(0, 10, 28, 0.45);
-    color: #2b2a14;
+    top: 6.96%;
+    left: 52.2%;
+    width: 44.5%;
+    aspect-ratio: 481 / 466;
+    padding: 9% 0.5rem 0;
+    background: linear-gradient(#f8f7b6 16%, #fdfbb5 16%, #fcf9a2);
+    box-shadow: 1px 3px 8px rgba(0, 10, 28, 0.4);
+    color: #1b1a10;
     cursor: grab;
-    font-size: 1.0625rem;
-    line-height: 1.4;
+    font-family: "Patrick Hand", "Selawik", sans-serif;
+    font-size: clamp(0.9375rem, 1.9vh, 1.125rem);
+    line-height: 1.25;
     touch-action: none;
     user-select: none;
 }
 
 .note:active {
     cursor: grabbing;
-}
-
-@media (max-width: 480px) {
-    .note {
-        right: -2.25rem;
-        width: 165px;
-        min-height: 130px;
-        font-size: 0.9375rem;
-    }
 }
 
 @media (min-width: 960px) {

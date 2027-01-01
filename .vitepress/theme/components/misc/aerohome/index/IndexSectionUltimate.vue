@@ -1,34 +1,37 @@
 <template>
-    <AeroWindow id="ultimate" class="window" title="Free and Ultimate">
-        <WindowText>
-            <template #title>Free to use, with more in Ultimate</template>
-            <p>The free desktop is complete and has no ads. Ultimate adds the programs and every look.</p>
-            <table>
-                <thead>
-                    <tr>
-                        <th scope="col">What you get</th>
-                        <th scope="col">Free</th>
-                        <th scope="col">Ultimate</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-for="row in rows" :key="row.name">
-                        <th scope="row">{{ row.name }}</th>
-                        <td>{{ row.free }}</td>
-                        <td>{{ row.ultimate }}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </WindowText>
-        <footer>
-            Ultimate is $4.99 a year, or $12.99 once to keep it forever. Prices are for the US; the app shows yours.
-        </footer>
-    </AeroWindow>
+    <IndexSection id="ultimate">
+        <AeroWindow id="ultimate" class="window">
+            <WindowText>
+                <template #title>Free to use, with more in Ultimate</template>
+                <p>The free desktop is complete and has no ads. Ultimate adds the programs and every look.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">What you get</th>
+                            <th scope="col">Free</th>
+                            <th scope="col">Ultimate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="row in rows" :key="row.name">
+                            <th scope="row">{{ row.name }}</th>
+                            <td>{{ row.free }}</td>
+                            <td>{{ row.ultimate }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </WindowText>
+            <footer>
+                Ultimate is $4.99 a year, or $12.99 once to keep it forever. Prices are for the US; the app shows yours.
+            </footer>
+        </AeroWindow>
+    </IndexSection>
 </template>
 
 <script setup lang="ts">
 import AeroWindow from '../AeroWindow.vue';
 import WindowText from '../WindowText.vue';
+import IndexSection from './IndexSection.vue';
 
 const rows = [
     { name: 'Start menu, taskbar, widgets and gestures', free: 'Yes', ultimate: 'Yes' },

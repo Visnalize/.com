@@ -2,10 +2,7 @@
     <div :class="['desktop', { 'on-dark': theme.isDark, 'is-ready': isReady }]" :style="{ '--glass': glass }">
         <div class="backdrop" aria-hidden="true">
             <div class="wallpaper">
-                <Transition name="fade">
-                    <img :key="theme.id" :class="{ 'is-whole': theme.isWholePicture }"
-                        :src="theme.wallpaper" alt="" />
-                </Transition>
+                <CrossfadeImage :class="['picture', { 'is-whole': theme.isWholePicture }]" :src="theme.wallpaper" alt="" />
             </div>
         </div>
 
@@ -25,6 +22,7 @@
 
 <script setup lang="ts">
 import AeroTaskbar from '../AeroTaskbar.vue';
+import CrossfadeImage from '../CrossfadeImage.vue';
 import { provideDesktop } from '../desktop';
 import IndexSectionCta from './IndexSectionCta.vue';
 import IndexSectionExplorer from './IndexSectionExplorer.vue';
@@ -58,6 +56,13 @@ const { theme, glass, isReady } = provideDesktop()
     font-weight: 600;
     font-display: swap;
 }
+
+@font-face {
+    src: url("/assets/fonts/patrick-hand.woff2") format("woff2");
+    font-family: "Patrick Hand";
+    font-weight: 400;
+    font-display: swap;
+}
 </style>
 
 <style scoped>
@@ -76,6 +81,8 @@ const { theme, glass, isReady } = provideDesktop()
     --ink-glow: rgba(255, 255, 255, 0.7);
 
     position: relative;
+    /* Clips at the screen edge, so window shadows stay whole. */
+    overflow-x: clip;
     font-family: "Selawik", "Segoe UI", sans-serif;
 }
 
@@ -112,15 +119,12 @@ const { theme, glass, isReady } = provideDesktop()
     background: #000;
 }
 
-.wallpaper img {
-    position: absolute;
-    width: 100%;
-    height: 100%;
+.picture {
     object-fit: cover;
 }
 
 /* Fits the picture between the site's navbar and the taskbar. */
-.wallpaper img.is-whole {
+.picture.is-whole {
     padding: calc(var(--vp-nav-height) + 1.5rem) 0 calc(48px + 1.5rem);
     background: #000;
     object-fit: contain;
@@ -132,7 +136,7 @@ const { theme, glass, isReady } = provideDesktop()
     --ink-glow: rgba(0, 0, 0, 0.75);
 }
 
-.dark .desktop:not(.is-ready) .wallpaper img {
+.dark .desktop:not(.is-ready) .picture {
     visibility: hidden;
 }
 
@@ -145,23 +149,6 @@ const { theme, glass, isReady } = provideDesktop()
     background: rgba(0, 8, 16, 0.5);
 }
 
-.fade-enter-active {
-    transition: opacity 0.6s;
-}
-
-.fade-leave-active {
-    transition: opacity 0s 0.6s;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-    opacity: 0;
-}
-
-.fade-enter-active {
-    z-index: 1;
-}
-
 .content {
     position: relative;
     display: flex;
@@ -170,7 +157,6 @@ const { theme, glass, isReady } = provideDesktop()
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 1rem 8rem;
-    overflow-x: clip;
 }
 
 @media (min-width: 768px) {

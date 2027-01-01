@@ -1,39 +1,41 @@
 <template>
-    <AeroWindow id="personalize" title="Personalization">
-        <div class="layout">
-            <WindowText>
-                <template #title>Change the look of this page</template>
-                <p>These are the app's own themes and glass colors. Pick one and watch the desktop behind this window.</p>
+    <IndexSection id="personalize">
+        <AeroWindow id="personalize">
+            <div class="layout">
+                <WindowText>
+                    <template #title>Change the look of this page</template>
+                    <p>These are the app's own themes and glass colors. Pick one and watch the desktop behind this window.</p>
 
-                <h3 id="themes-label">Themes</h3>
-                <div class="themes" role="group" aria-labelledby="themes-label">
-                    <button v-for="option in themes" :key="option.id" type="button" class="tile"
-                        :aria-pressed="option.id === theme.id" @click="pickTheme(option)">
-                        <span class="picture">
-                            <img :class="{ 'is-whole': option.isWholePicture }" :src="option.thumb" alt="" width="240" height="150" loading="lazy" />
-                            <span class="chip" :style="{ background: option.glass }" />
-                        </span>
-                        {{ option.name }}
-                    </button>
+                    <h3 id="themes-label">Themes</h3>
+                    <div class="themes" role="group" aria-labelledby="themes-label">
+                        <button v-for="option in themes" :key="option.id" type="button" class="tile"
+                            :aria-pressed="option.id === theme.id" @click="pickTheme(option)">
+                            <span class="picture">
+                                <img :class="{ 'is-whole': option.isWholePicture }" :src="option.thumb" alt="" width="240" height="150" loading="lazy" />
+                                <span class="chip" :style="{ background: option.glass }" />
+                            </span>
+                            {{ option.name }}
+                        </button>
+                    </div>
+
+                    <h3 id="colors-label">Glass color: {{ colorName }}</h3>
+                    <div class="colors" role="group" aria-labelledby="colors-label">
+                        <button v-for="color in glassColors" :key="color.name" type="button" class="color"
+                            :style="{ '--color': color.value }" :aria-label="color.name" :title="color.name"
+                            :aria-pressed="color.value === glass" @click="glass = color.value" />
+                    </div>
+
+                    <p class="small">
+                        The Aero theme, the Sky and Twilight colors and your own photo as wallpaper are free.
+                        The rest come with Ultimate.
+                    </p>
+                </WindowText>
+                <div class="preview">
+                    <PhoneFrame :src="theme.phone" :alt="`The ${theme.name} theme on a phone`" />
                 </div>
-
-                <h3 id="colors-label">Glass color: {{ colorName }}</h3>
-                <div class="colors" role="group" aria-labelledby="colors-label">
-                    <button v-for="color in glassColors" :key="color.name" type="button" class="color"
-                        :style="{ '--color': color.value }" :aria-label="color.name" :title="color.name"
-                        :aria-pressed="color.value === glass" @click="glass = color.value" />
-                </div>
-
-                <p class="small">
-                    The Aero theme, the Sky and Twilight colors and your own photo as wallpaper are free.
-                    The rest come with Ultimate.
-                </p>
-            </WindowText>
-            <div class="preview">
-                <PhoneFrame :src="theme.phone" :alt="`The ${theme.name} theme on a phone`" />
             </div>
-        </div>
-    </AeroWindow>
+        </AeroWindow>
+    </IndexSection>
 </template>
 
 <script setup lang="ts">
@@ -42,6 +44,7 @@ import AeroWindow from '../AeroWindow.vue';
 import { glassColors, themes, useDesktop } from '../desktop';
 import PhoneFrame from '../PhoneFrame.vue';
 import WindowText from '../WindowText.vue';
+import IndexSection from './IndexSection.vue';
 
 const { theme, glass, pickTheme } = useDesktop()
 const colorName = computed(() => glassColors.find((color) => color.value === glass.value)?.name ?? theme.value.name)
@@ -83,11 +86,11 @@ h3 {
     width: 100%;
     aspect-ratio: 16 / 10;
     border: 1px solid rgba(8, 20, 36, 0.6);
-    background: #000;
     object-fit: cover;
 }
 
 .picture img.is-whole {
+    background: #000 padding-box;
     object-fit: contain;
 }
 
@@ -159,6 +162,10 @@ h3 {
         padding: 2rem;
         border-left: 1px solid var(--window-line);
         background: var(--window-foot);
+    }
+
+    .preview > * {
+        width: 100%;
     }
 }
 </style>

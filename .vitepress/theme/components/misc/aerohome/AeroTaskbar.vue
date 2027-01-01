@@ -4,8 +4,8 @@
         <nav class="taskbar" aria-label="Page sections">
             <button ref="orb" type="button" :class="['orb', { 'is-open': isStartOpen }]" aria-label="Start"
                 :aria-expanded="isStartOpen" @click="isStartOpen = !isStartOpen" />
-            <button v-for="w in windows" :key="w.id" type="button"
-                :class="['task', { 'is-open': !closed.has(w.id), 'is-active': w.id === activeId }]" :aria-label="w.title"
+            <button v-for="w in windows" :id="getTaskButtonId(w.id)" :key="w.id" type="button"
+                :class="['task', { 'is-open': !closed.has(w.id), 'is-active': w.id === activeId && !closed.has(w.id) && !minimized.has(w.id) }]" :aria-label="w.title"
                 :title="w.title" @click="openWindow(w.id)">
                 <img :src="w.icon" alt="" width="30" height="30" />
             </button>
@@ -18,10 +18,10 @@
 import { onClickOutside, useEventListener, useIntervalFn } from '@vueuse/core';
 import { onMounted, ref } from 'vue';
 import AeroStartMenu from './AeroStartMenu.vue';
-import { useDesktop, WindowId, windows } from './desktop';
+import { getTaskButtonId, useDesktop, WindowId, windows } from './desktop';
 import { useOpenWindow } from './useOpenWindow';
 
-const { isStartOpen, closed } = useDesktop()
+const { isStartOpen, closed, minimized } = useDesktop()
 const openWindow = useOpenWindow()
 
 const root = ref<HTMLElement | null>(null)
@@ -104,8 +104,9 @@ onMounted(() => {
 
 .task {
     display: grid;
+    flex: 0 1 54px;
     place-items: center;
-    width: 54px;
+    min-width: 0;
     height: 42px;
     border: 1px solid transparent;
     border-radius: 3px;
@@ -129,6 +130,7 @@ onMounted(() => {
 }
 
 .clock {
+    flex-shrink: 0;
     margin-left: auto;
     padding-right: 1rem;
     color: #fff;
@@ -139,10 +141,6 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
-    .task {
-        width: 46px;
-    }
-
     .clock {
         padding-right: 0.5rem;
         font-size: 0.6875rem;

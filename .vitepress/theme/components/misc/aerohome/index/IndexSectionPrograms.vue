@@ -1,6 +1,6 @@
 <template>
-    <div class="programs-section">
-        <AeroWindow id="programs" class="window" title="Programs">
+    <IndexSection id="programs" class="programs-section">
+        <AeroWindow id="programs" class="window">
             <WindowText>
                 <template #title>The programs came along too</template>
                 <p>Rebuilt for touch screens. Each one downloads the first time you open it, so the launcher stays small.</p>
@@ -20,7 +20,7 @@
             <PhoneFrame :src="phonePaint" alt="A drawing of a house in Paint" />
             <PhoneFrame :src="phoneCalc" alt="Calculator open over Notepad" />
         </div>
-    </div>
+    </IndexSection>
 </template>
 
 <script setup lang="ts">
@@ -30,6 +30,7 @@ import phonePaint from '../assets/phone-paint.webp';
 import PhoneFrame from '../PhoneFrame.vue';
 import { programs } from '../programs';
 import WindowText from '../WindowText.vue';
+import IndexSection from './IndexSection.vue';
 </script>
 
 <style scoped>

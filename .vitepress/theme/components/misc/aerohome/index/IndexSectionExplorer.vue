@@ -1,10 +1,10 @@
 <template>
-    <div class="explorer-section">
+    <IndexSection id="explorer" class="explorer-section">
         <div class="tablet">
             <img :src="tabletExplorer" alt="Two File Explorer windows side by side on a tablet, with a photo dragged from one to the other"
                 width="1600" height="1000" loading="lazy" />
         </div>
-        <AeroWindow id="explorer" class="window" title="File Explorer">
+        <AeroWindow id="explorer" class="window">
             <WindowText>
                 <template #title>A real file manager, free and built in</template>
                 <p>
@@ -18,13 +18,14 @@
                 <p class="small">The Recycle Bin needs Android 11 or later.</p>
             </WindowText>
         </AeroWindow>
-    </div>
+    </IndexSection>
 </template>
 
 <script setup lang="ts">
 import AeroWindow from '../AeroWindow.vue';
 import tabletExplorer from '../assets/tablet-explorer.webp';
 import WindowText from '../WindowText.vue';
+import IndexSection from './IndexSection.vue';
 </script>
 
 <style scoped>
@@ -54,11 +55,11 @@ import WindowText from '../WindowText.vue';
 
 @media (min-width: 960px) {
     .tablet {
-        width: 88%;
+        width: 80%;
     }
 
     .window {
-        margin: -13rem 0 0 auto;
+        margin: -14rem 0 0 auto;
     }
 }
 </style>
