@@ -7,6 +7,7 @@ import DefaultTheme from "vitepress/theme";
 import AccessLinks from "./components/global/AccessLinks.vue";
 import AppRating from "./components/global/AppRating.vue";
 import DocMeta from "./components/global/DocMeta.vue";
+import NavApps from "./components/global/NavApps.vue";
 import ReleaseNotes from "./components/global/ReleaseNotes.vue";
 import ReleaseSection from "./components/global/ReleaseSection.vue";
 import SponsorAd from "./components/global/SponsorAd.vue";
@@ -25,6 +26,7 @@ export default {
     app.component("AccessLinks", AccessLinks);
     app.component("AppRating", AppRating);
     app.component("DocMeta", DocMeta);
+    app.component("NavApps", NavApps);
     app.component("ReleaseNotes", ReleaseNotes);
     app.component("ReleaseSection", ReleaseSection);
     app.provide(DISQUS, "visnalize");

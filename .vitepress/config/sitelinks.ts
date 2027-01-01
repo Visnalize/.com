@@ -1,4 +1,4 @@
-interface Link {
+export interface Link {
   text: string;
   link: string;
 }
@@ -129,6 +129,10 @@ export const AeroHome = {
     text: "Overview",
     link: "/aerohome",
   },
+  Ultimate: {
+    text: "Ultimate",
+    link: "/aerohome#ultimate",
+  },
   Terms: {
     text: "Terms of Use",
     link: "/aerohome/terms",
@@ -157,6 +161,10 @@ export const Resources = {
 export const Blog: Link = {
   text: "Blog",
   link: "/blog",
+};
+export const Notes: Link = {
+  text: "Notes",
+  link: "/notes",
 };
 export const About: Link = {
   text: "About",
