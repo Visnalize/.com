@@ -10,6 +10,14 @@ pageClass: changelog
 
 <SponsorAd />
 
+## 2027
+
+### `4.10.0` (Jan 2, 2027)
+
+Multiple windows for the same program, a faster File Explorer, drives that work like real ones with Disk Cleanup, and a smaller app on Android.
+
+[Read the full release notes &rarr;](./changelog/4.10.0.md)
+
 ## 2026
 
 ### `4.9.0` (Dec 3, 2026)
